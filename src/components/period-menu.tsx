@@ -42,7 +42,7 @@ export function PeriodMenu({ options, current }: { options: Option[]; current: s
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-11 items-center gap-2 rounded-item border border-glass-border px-4 text-sm text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-accent-primary"
+        className="flex h-10 items-center gap-2 rounded-item border border-glass-border bg-glass px-3.5 text-sm text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-accent-primary"
       >
         {/* Hatched calendar, same line art as the sidebar icons. */}
         <span className="text-brand-300">
@@ -63,7 +63,7 @@ export function PeriodMenu({ options, current }: { options: Option[]; current: s
         <div
           role="menu"
           aria-label="Time window"
-          className="absolute right-0 top-13 z-50 w-48 rounded-card border border-glass-border bg-brand-900 p-2 light:bg-brand-950"
+          className="absolute right-0 top-12 z-50 w-48 rounded-card border border-glass-border bg-brand-900 p-2 light:bg-brand-950"
         >
           {options.map((option) => {
             const isCurrent = option.key === current;
@@ -75,7 +75,7 @@ export function PeriodMenu({ options, current }: { options: Option[]; current: s
                 role="menuitem"
                 aria-current={isCurrent ? "true" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
+                className={`flex items-center justify-between rounded-item px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
                   isCurrent ? "text-brand-50" : "text-brand-300 hover:text-brand-50"
                 }`}
               >
