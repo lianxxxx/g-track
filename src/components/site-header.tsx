@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FiX } from "react-icons/fi";
+import { FiArrowRight, FiGithub, FiX } from "react-icons/fi";
 
 import { ArtIcon } from "@/components/art-icon";
-import { BrandLogo } from "@/components/brand-logo";
+import { BrandMark } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
@@ -83,18 +83,40 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 mt-6 bg-page/70 backdrop-blur-xl">
-      <div className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-6">
+    <>
+      <div className="bg-accent-primary text-brand-950">
+        <div className="mx-auto flex min-h-10 w-full max-w-6xl items-center justify-center gap-3 px-6 py-2 text-[13px]">
+          <p className="font-medium">Your whole GitHub year, on one board.</p>
+          <a
+            href="#how-it-works"
+            className="group flex shrink-0 items-center gap-1 rounded-chip font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-950"
+          >
+            <span className="hidden sm:inline">See how it works</span>
+            <span className="sr-only sm:hidden">See how it works</span>
+            <FiArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+              strokeWidth={1.75}
+              aria-hidden
+            />
+          </a>
+        </div>
+      </div>
+
+    <header className="sticky top-0 z-50 bg-page/80 backdrop-blur-xl">
+      <div className="relative mx-auto grid h-16 w-full max-w-6xl grid-cols-[auto_1fr] items-stretch px-6 md:h-17 md:grid-cols-[auto_1fr_auto]">
         <Link
           href="/"
-          className="flex w-fit items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-primary"
+          className="flex w-fit items-center gap-2 self-center rounded-item pr-7 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-primary"
         >
-          <BrandLogo priority />
+          <BrandMark size={30} alt="" />
+          <span className="font-heading text-lg font-semibold tracking-tight text-brand-50">
+            g-track
+          </span>
         </Link>
 
         <nav
           aria-label="Main"
-          className="col-start-2 hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-1.5 px-6 md:flex"
         >
           {navLinks.map((link) => {
             const isActive = activeId === link.href.slice(1);
@@ -103,10 +125,10 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "location" : undefined}
-                className={`rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
+                className={`flex h-9 items-center rounded-item border px-3.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
                   isActive
-                    ? "text-brand-50"
-                    : "text-brand-300 hover:text-brand-50"
+                    ? "border-accent-primary/60 bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--accent-primary)_28%,transparent)_0_1px,transparent_1px_5px)] text-brand-50"
+                    : "border-glass-border bg-glass text-brand-300 hover:border-brand-600 hover:text-brand-50"
                 }`}
               >
                 {link.label}
@@ -115,14 +137,15 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="col-start-3 flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end gap-2.5 md:pl-6">
           <ThemeToggle />
           {/* One button: sign in also creates the account on first GitHub authorization. */}
           <Link
             href="/login"
-            className="hidden h-10 items-center rounded-full bg-accent-primary px-5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary md:flex"
+            className="hidden h-10 items-center gap-2 rounded-btn bg-accent-primary px-4.5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary md:flex"
           >
-            Sign in
+            <FiGithub className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            Sign in with GitHub
           </Link>
           <button
             type="button"
@@ -130,7 +153,7 @@ export function SiteHeader() {
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             onClick={() => setMenuOpen((open) => !open)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-brand-100 transition-colors hover:text-brand-50 focus-visible:outline-2 focus-visible:outline-accent-primary md:hidden"
+            className="relative flex h-10 w-10 items-center justify-center rounded-item border border-glass-border bg-glass text-brand-100 transition-colors hover:border-brand-600 hover:text-brand-50 focus-visible:outline-2 focus-visible:outline-accent-primary md:hidden"
           >
             {/* Both icons stay mounted so they can rotate past each other, like the theme toggle. */}
             {/* Hand-built menu icon in the line-art style: ink strokes of uneven length. */}
@@ -169,7 +192,7 @@ export function SiteHeader() {
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
+                    className={`flex items-center gap-3 rounded-item px-4 py-3 text-base transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
                       isActive
                         ? "text-brand-50"
                         : "text-brand-200 hover:text-brand-50"
@@ -183,13 +206,15 @@ export function SiteHeader() {
             </nav>
             <Link
               href="/login"
-              className="mt-3 flex h-11 items-center justify-center rounded-full bg-accent-primary text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              className="mt-3 flex h-11 items-center justify-center gap-2 rounded-btn bg-accent-primary text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
-              Sign in
+              <FiGithub className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              Sign in with GitHub
             </Link>
           </div>
         )}
       </div>
     </header>
+    </>
   );
 }

@@ -28,12 +28,12 @@ export function BrandLogo({ priority = false }: { priority?: boolean }) {
  *  The -v2 suffix is a cache buster: next/image keys its ETag on the URL, so a replaced file
  *  with the same name is served as 304 to returning browsers. Bump the filename when the asset changes.
  *  Both variants preload: the mark only appears on the splash, where a late image would be visible. */
-export function BrandMark({ size = 64 }: { size?: number }) {
+export function BrandMark({ size = 64, alt = "g-track" }: { size?: number; alt?: string }) {
   return (
     <>
       <Image
         src="/brand/logo-mark-dark-v2.webp"
-        alt="g-track"
+        alt={alt}
         width={size}
         height={size}
         priority
@@ -41,7 +41,7 @@ export function BrandMark({ size = 64 }: { size?: number }) {
       />
       <Image
         src="/brand/logo-mark-light-v2.webp"
-        alt="g-track"
+        alt={alt}
         width={size}
         height={size}
         priority
