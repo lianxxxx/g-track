@@ -5,7 +5,6 @@ import {
   pgTable,
   text,
   timestamp,
-  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
@@ -44,8 +43,9 @@ export const account = pgTable(
   "account",
   {
     id: text("id").primaryKey(),
-    /** Better Auth 1.7+: "local:oauth:<providerId>" for social logins. Looked up together with accountId. */
-    issuer: text("issuer").notNull(),
+    /** Left over from Better Auth 1.7.0 to 1.7.2. Since 1.7.3 accounts are found by providerId and
+        accountId again, so it is nullable and unused. Kept so old rows keep their value. */
+    issuer: text("issuer"),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
     userId: text("user_id")
@@ -65,8 +65,6 @@ export const account = pgTable(
   },
   (table) => [
     index("account_userId_idx").on(table.userId),
-    /** Better Auth looks accounts up by (issuer, accountId) and expects the pair to be unique. */
-    uniqueIndex("account_issuer_accountId_uidx").on(table.issuer, table.accountId),
   ],
 );
 
