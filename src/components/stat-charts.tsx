@@ -13,36 +13,6 @@ export const inkCell = [
   "bg-brand-50",
 ];
 
-/** Two rows of a week: the last 14 days as contribution cells. `levels` are 0-4, oldest first. */
-export function ContributionStrip({ levels }: { levels: number[] }) {
-  return (
-    <span className="grid grid-flow-col grid-rows-2 gap-[3px]">
-      {levels.map((level, index) => (
-        <span key={index} className={`h-2.5 w-2.5 rounded-[2px] ${inkCell[level]}`} />
-      ))}
-    </span>
-  );
-}
-
-/** Outlined bar toward a goal, hatched up to `streak`, with a knob where it stops. */
-export function StreakBar({ streak, goal }: { streak: number; goal: number }) {
-  const filled = Math.min(streak / goal, 1) * 100;
-  return (
-    <span className="relative block h-4 w-28 rounded-md border border-brand-50">
-      {filled > 0 && (
-        <span
-          className={`absolute inset-y-0 left-0 rounded-l-md border-r border-brand-50 ${inkHatch}`}
-          style={{ width: `${filled}%` }}
-        />
-      )}
-      <span
-        className="absolute -top-2 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-page bg-brand-50"
-        style={{ left: `${filled}%` }}
-      />
-    </span>
-  );
-}
-
 type CurveProps = {
   values: number[];
   /** Drawing size in SVG units. Without a height class the chart keeps this ratio. */

@@ -8,6 +8,7 @@ import {
   projects,
 } from "@/db/schema/app";
 import type { NormalizedEvent } from "@/lib/github/activity";
+import { HEATMAP_DAYS } from "@/lib/contribution-stats";
 import type { ContributionDay } from "@/lib/github/contributions";
 
 /** Upsert the per-user GitHub integration row. */
@@ -178,11 +179,30 @@ export async function storeContributionDays(
     });
 }
 
-/** The heatmap window: 52 weeks plus the current partial week. */
-const HEATMAP_DAYS = 371;
 
 /** How far back the Events API reaches, so the insights window never claims more. */
 export const INSIGHTS_DAYS = 90;
+
+/**
+ * The heatmap year from the contribution calendar: a full year, private
+ * contributions included as counts, matching the user's GitHub profile.
+ * Counts only, no event titles or repos, so public pages use this alone.
+ */
+export async function getContributionYear(userId: string) {
+  const daily = await db
+    .select({ day: contributionDays.day, count: contributionDays.count })
+    .from(contributionDays)
+    .where(
+      and(
+        eq(contributionDays.userId, userId),
+        gte(
+          contributionDays.day,
+          toUtcDay(new Date(Date.now() - HEATMAP_DAYS * 86_400_000)),
+        ),
+      ),
+    );
+  return { total: daily.reduce((sum, row) => sum + row.count, 0), daily };
+}
 
 /** Everything the dashboard board renders: totals, sync state, the heatmap year, and the 90-day event window. */
 export async function getActivityOverview(userId: string) {
@@ -198,20 +218,7 @@ export async function getActivityOverview(userId: string) {
     )
     .limit(1);
 
-  // Heatmap and stats come from the contribution calendar: a full year,
-  // private contributions included, matching the user's GitHub profile.
-  const daily = await db
-    .select({ day: contributionDays.day, count: contributionDays.count })
-    .from(contributionDays)
-    .where(
-      and(
-        eq(contributionDays.userId, userId),
-        gte(
-          contributionDays.day,
-          toUtcDay(new Date(Date.now() - HEATMAP_DAYS * 86_400_000)),
-        ),
-      ),
-    );
+  const { total, daily } = await getContributionYear(userId);
 
   // Insights, coding hours, and the activity panel: every event in the window,
   // newest first. 90 days of one person's activity is a few hundred rows, small
@@ -224,6 +231,7 @@ export async function getActivityOverview(userId: string) {
       url: activityEvents.url,
       occurredAt: activityEvents.occurredAt,
       project: projects.name,
+      projectId: projects.id,
     })
     .from(activityEvents)
     .innerJoin(projects, eq(activityEvents.projectId, projects.id))
@@ -240,7 +248,7 @@ export async function getActivityOverview(userId: string) {
 
   return {
     integration: integration ?? null,
-    total: daily.reduce((sum, row) => sum + row.count, 0),
+    total,
     daily,
     windowed,
   };

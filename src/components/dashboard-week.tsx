@@ -1,0 +1,73 @@
+import Link from "next/link";
+
+const WEEK_MS = 7 * 86_400_000;
+
+type Props = {
+  /** The 90-day event window; only the last two weeks matter here. */
+  events: { occurredAt: Date }[];
+  /** Events per week the user aims for, or null when there's no goal. */
+  weeklyGoal: number | null;
+};
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** Events in the last 7 days and in the 7 days before that. */
+function countWeeks(events: { occurredAt: Date }[]) {
+  const now = Date.now();
+  let thisWeek = 0;
+  let lastWeek = 0;
+  for (const event of events) {
+    const age = now - event.occurredAt.getTime();
+    if (age < WEEK_MS) thisWeek++;
+    else if (age < 2 * WEEK_MS) lastWeek++;
+  }
+  return { thisWeek, lastWeek };
+}
+
+/** This week against last week in one sentence, then the weekly goal (or a nudge to set one). */
+export function DashboardWeek({ events, weeklyGoal }: Props) {
+  const { thisWeek, lastWeek } = countWeeks(events);
+
+  const diff = thisWeek - lastWeek;
+  const compare =
+    diff === 0
+      ? `${plural(thisWeek, "event")} this week. Same as last week.`
+      : `${plural(thisWeek, "event")} this week, ${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} than last week.`;
+
+  return (
+    <div className="mt-8 flex flex-col gap-4 text-sm text-brand-300">
+      <p>{compare}</p>
+
+      {weeklyGoal ? (
+        <div className="max-w-sm">
+          <p>
+            {thisWeek} of {plural(weeklyGoal, "event")} toward your weekly goal.
+            {thisWeek >= weeklyGoal && " Goal hit, main character behavior."}
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Weekly goal"
+            aria-valuemin={0}
+            aria-valuemax={weeklyGoal}
+            aria-valuenow={Math.min(thisWeek, weeklyGoal)}
+            className="mt-2 h-1 overflow-hidden rounded-[2px] bg-brand-800"
+          >
+            <div
+              className="h-full bg-brand-50"
+              style={{ width: `${Math.min((thisWeek / weeklyGoal) * 100, 100)}%` }}
+            />
+          </div>
+        </div>
+      ) : (
+        <Link
+          href="/dashboard/settings"
+          className="w-fit text-brand-300 underline underline-offset-4 hover:text-brand-50 focus-visible:outline-2 focus-visible:outline-accent-primary"
+        >
+          Set a weekly goal
+        </Link>
+      )}
+    </div>
+  );
+}

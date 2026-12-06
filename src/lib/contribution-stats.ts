@@ -1,0 +1,71 @@
+/* Stats from the contribution calendar (contribution_days): streaks, the month trend,
+   and the busiest weekday. Shared by the dashboard, the public profile, and Wrapped. */
+
+const DAY_MS = 86_400_000;
+/** The heatmap window (52 weeks plus the current partial week). The activity query loads this
+    many days too, so the longest streak covers everything on the heatmap. */
+export const HEATMAP_DAYS = 371;
+
+const weekdayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+export type MonthTrend = { percent: number | null; up: boolean; note: string };
+
+/** Streaks, the month trend, and the busiest weekday. `daily` is one row per calendar day. */
+export function summarizeContributions(daily: { day: string; count: number }[]) {
+  const counts = new Map(daily.map((entry) => [entry.day, entry.count]));
+  const now = new Date();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const countOn = (daysAgo: number) =>
+    counts.get(new Date(today - daysAgo * DAY_MS).toISOString().slice(0, 10)) ?? 0;
+
+  // Today still counts toward the streak until it's over, so an empty today starts from yesterday.
+  let streak = 0;
+  for (let daysAgo = countOn(0) > 0 ? 0 : 1; countOn(daysAgo) > 0; daysAgo++) streak++;
+
+  let longestStreak = 0;
+  let run = 0;
+  for (let daysAgo = HEATMAP_DAYS - 1; daysAgo >= 0; daysAgo--) {
+    run = countOn(daysAgo) > 0 ? run + 1 : 0;
+    longestStreak = Math.max(longestStreak, run);
+  }
+
+  // Month to date against the same stretch of last month, so a fresh month isn't unfairly behind.
+  const dayOfMonth = now.getUTCDate();
+  const lastMonthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+  let thisMonth = 0;
+  let lastMonth = 0;
+  for (let day = 1; day <= dayOfMonth; day++) {
+    thisMonth += countOn(dayOfMonth - day);
+    if (day <= lastMonthEnd.getUTCDate()) {
+      lastMonth +=
+        counts.get(
+          new Date(Date.UTC(lastMonthEnd.getUTCFullYear(), lastMonthEnd.getUTCMonth(), day))
+            .toISOString()
+            .slice(0, 10),
+        ) ?? 0;
+    }
+  }
+  const monthName = lastMonthEnd.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+  const monthTrend: MonthTrend =
+    lastMonth === 0
+      ? {
+          percent: null,
+          up: thisMonth > 0,
+          note: thisMonth > 0 ? `Up from 0 in ${monthName}` : `Quiet since ${monthName}`,
+        }
+      : {
+          percent: Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100),
+          up: thisMonth >= lastMonth,
+          note: `vs ${monthName}, same days`,
+        };
+
+  const weekdayTotals = [0, 0, 0, 0, 0, 0, 0];
+  for (const entry of daily) {
+    const weekday = new Date(`${entry.day}T00:00:00Z`).getUTCDay();
+    weekdayTotals[(weekday + 6) % 7] += entry.count;
+  }
+  const peak = Math.max(...weekdayTotals);
+  const busiestDay = peak > 0 ? weekdayNames[weekdayTotals.indexOf(peak)] : "None";
+
+  return { streak, longestStreak, monthTrend, busiestDay };
+}
