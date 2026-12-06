@@ -35,7 +35,7 @@ export function SyncButton({ label = "Sync now" }: Props) {
         type="button"
         onClick={sync}
         disabled={pending}
-        className="flex h-11 items-center justify-center gap-2.5 rounded-full bg-accent-primary px-6 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-70"
+        className="flex h-11 items-center justify-center gap-2.5 rounded-btn bg-accent-primary px-6 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-70"
       >
         <FiRefreshCw
           className={`h-4 w-4 ${pending ? "animate-spin" : ""}`}

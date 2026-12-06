@@ -85,13 +85,13 @@ export function ErrorScreen({ error, retry }: Props) {
             <button
               type="button"
               onClick={() => retry()}
-              className="flex h-12 items-center rounded-full bg-accent-primary px-7 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              className="flex h-12 items-center rounded-btn bg-accent-primary px-7 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
               Try again
             </button>
             <Link
               href="/"
-              className="flex h-12 items-center rounded-full border border-glass-border px-7 text-sm font-medium text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              className="flex h-12 items-center rounded-item border border-glass-border px-7 text-sm font-medium text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
               Back home
             </Link>

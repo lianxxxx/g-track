@@ -47,7 +47,7 @@ export function GitHubSignInButton({ label, errorCallbackURL }: Props) {
         type="button"
         onClick={signIn}
         disabled={pending}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-accent-primary text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-70"
+        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-btn bg-accent-primary text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-wait disabled:opacity-70"
       >
         <FiGithub className="h-5 w-5" strokeWidth={1.75} aria-hidden />
         {pending ? "Heading to GitHub" : label}

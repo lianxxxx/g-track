@@ -154,7 +154,7 @@ function TrendBadge({ trend }: { trend: MonthTrend }) {
   const Arrow = trend.up ? FiArrowUpRight : FiArrowDownRight;
 
   return (
-    <span className="flex items-center gap-0.5 rounded-full border border-glass-border px-2 py-0.5 text-xs text-brand-100 tabular-nums">
+    <span className="flex items-center gap-0.5 rounded-chip border border-glass-border px-2 py-0.5 text-xs text-brand-100 tabular-nums">
       <Arrow className="h-3 w-3" strokeWidth={2} aria-hidden />
       <span className="sr-only">{trend.up ? "Up" : "Down"} </span>
       {trend.percent}%

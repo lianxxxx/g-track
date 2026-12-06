@@ -133,6 +133,9 @@
 
   /* Radius */
   --radius-card: 1.25rem;
+  --radius-btn: 0.625rem; /* primary buttons */
+  --radius-item: 0.5rem; /* nav items, secondary buttons, icon buttons */
+  --radius-chip: 0.375rem; /* small badges and chips */
 
   /* Motion (route loading state, see src/app/loading.tsx) */
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;

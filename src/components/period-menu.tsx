@@ -42,7 +42,7 @@ export function PeriodMenu({ options, current }: { options: Option[]; current: s
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-11 items-center gap-2 rounded-full border border-glass-border px-4 text-sm text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-accent-primary"
+        className="flex h-11 items-center gap-2 rounded-item border border-glass-border px-4 text-sm text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-accent-primary"
       >
         {/* Hatched calendar, same line art as the sidebar icons. */}
         <span className="text-brand-300">

@@ -67,7 +67,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="relative flex h-10 w-10 items-center justify-center rounded-full text-brand-100 transition-colors hover:text-brand-50 focus-visible:outline-2 focus-visible:outline-accent-primary"
+      className="relative flex h-10 w-10 items-center justify-center rounded-item border border-glass-border bg-glass text-brand-100 transition-colors hover:border-brand-600 hover:text-brand-50 focus-visible:outline-2 focus-visible:outline-accent-primary"
     >
       {/* Hand-built like the moon: the Feather sun, its disc hatched on the lower half. */}
       <svg
