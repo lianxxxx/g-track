@@ -219,14 +219,14 @@ async function expandPush(
 }
 
 /**
- * The signed-in user's recent activity, normalized.
+ * The signed-in user's GitHub login and recent activity, normalized.
  *
  * GitHub's Events API only reaches back about 90 days and 300 events, so this
  * is a rolling window, not a full history.
  */
 export async function fetchRecentActivity(
   octokit: Octokit,
-): Promise<NormalizedEvent[]> {
+): Promise<{ login: string; events: NormalizedEvent[] }> {
   const { data: viewer } = await octokit.rest.users.getAuthenticated();
 
   const events = await octokit.paginate(
@@ -245,5 +245,5 @@ export async function fetchRecentActivity(
     normalized.push(...expanded.flat());
   }
 
-  return normalized;
+  return { login: viewer.login, events: normalized };
 }

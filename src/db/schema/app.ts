@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+  boolean,
   date,
   index,
   integer,
@@ -138,4 +140,31 @@ export const integrations = pgTable(
       .defaultNow(),
   },
   (t) => [uniqueIndex("integrations_user_source_idx").on(t.userId, t.source)],
+);
+
+/**
+ * Per-user g-track settings plus the GitHub login, which is saved on every sync.
+ * The row only exists once the user has synced, since the login comes from GitHub.
+ * Public pages (profile, README badge) read it by login and only when isPublic is on.
+ */
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** GitHub username as GitHub spells it. Lookups are case-insensitive. */
+    githubLogin: text("github_login").notNull(),
+    /** Opt-in: public profile page and README badge. Off by default. */
+    isPublic: boolean("is_public").notNull().default(false),
+    /** Events per week the user aims for; null means no goal set. */
+    weeklyGoal: integer("weekly_goal"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("profiles_github_login_idx").on(sql`lower(${t.githubLogin})`)],
 );
