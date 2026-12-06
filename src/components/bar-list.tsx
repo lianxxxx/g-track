@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import { inkHatch } from "@/components/stat-charts";
 
-type Row = { label: string; count: number };
+/** `href` turns the label into a link, e.g. a repo name to its repo page. */
+type Row = { label: string; count: number; href?: string };
 
 type Props = {
   rows: Row[];
@@ -19,7 +22,16 @@ export function BarList({ rows, total, empty }: Props) {
       {rows.map((row) => (
         <li key={row.label}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="truncate text-brand-100">{row.label}</span>
+            {row.href ? (
+              <Link
+                href={row.href}
+                className="truncate rounded-chip text-brand-100 underline-offset-4 hover:text-brand-50 hover:underline focus-visible:outline-2 focus-visible:outline-accent-primary"
+              >
+                {row.label}
+              </Link>
+            ) : (
+              <span className="truncate text-brand-100">{row.label}</span>
+            )}
             <span className="shrink-0 tabular-nums text-brand-400">
               {total ? `${Math.round((row.count / total) * 100)}%` : row.count}
             </span>
