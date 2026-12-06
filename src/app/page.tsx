@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FiGithub } from "react-icons/fi";
 
 import { ContributionGraph } from "@/components/contribution-graph";
 import { CtaSection } from "@/components/cta-section";
@@ -55,7 +56,7 @@ export default function Home() {
       />
       <main className="flex-1">
         <div className="px-6 pb-12 pt-14 sm:pt-20">
-          <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center text-center">
+          <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center text-center">
             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-brand-50 sm:text-5xl lg:whitespace-nowrap">
               Your GitHub, but make it{" "}
               <span className="italic">iconic.</span>
@@ -68,12 +69,13 @@ export default function Home() {
 
             <Link
               href="/login"
-              className="mt-9 flex h-12 items-center rounded-full bg-accent-primary px-7 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+              className="mt-9 flex h-12 items-center gap-2 rounded-btn bg-accent-primary px-6 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
+              <FiGithub className="h-4 w-4" strokeWidth={1.75} aria-hidden />
               Start larping
             </Link>
 
-            <div className="mt-16 w-full max-w-4xl sm:mt-20">
+            <div className="mt-14 w-full sm:mt-16">
               <ContributionGraph />
             </div>
           </div>
