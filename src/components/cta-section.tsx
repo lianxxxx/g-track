@@ -42,7 +42,7 @@ export function CtaSection() {
 
         <div
           aria-hidden
-          className="mt-10 flex items-center gap-1.5"
+          className="mt-10 flex items-center gap-1 sm:gap-1.5"
         >
           {stripLevels.map((level, index) => (
             <span
