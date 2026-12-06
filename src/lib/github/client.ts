@@ -26,3 +26,20 @@ export async function getGitHubClient(): Promise<Octokit | null> {
 
   return new Octokit({ auth: accessToken });
 }
+
+/**
+ * Authenticated Octokit for any user, without a request: for the daily cron.
+ *
+ * With no headers, Better Auth's getAccessToken trusts the `userId` it is given
+ * (server-side callers only) and still decrypts and refreshes the token for us.
+ * `accountId` is the GitHub row id from the account table. Throws when the
+ * token can't be read, so the caller can count it as a failed sync.
+ */
+export async function getGitHubClientForUser(userId: string, accountId: string) {
+  const { accessToken } = await auth.api.getAccessToken({
+    body: { accountId, userId },
+  });
+  if (!accessToken) throw new Error("No GitHub access token stored");
+
+  return new Octokit({ auth: accessToken });
+}

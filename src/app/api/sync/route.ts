@@ -1,13 +1,6 @@
-import {
-  markSyncFailed,
-  markSyncStarted,
-  storeActivity,
-  storeContributionDays,
-} from "@/db/queries/activity";
 import { getSession } from "@/lib/auth";
-import { fetchRecentActivity } from "@/lib/github/activity";
 import { getGitHubClient } from "@/lib/github/client";
-import { fetchContributionCalendar } from "@/lib/github/contributions";
+import { syncGitHubUser } from "@/lib/sync";
 
 // Each push costs an extra GitHub call to expand its commits, so a first sync
 // over a busy 90 days needs more than the 10s default.
@@ -25,24 +18,10 @@ export async function POST() {
     return Response.json({ error: "No GitHub account linked" }, { status: 400 });
   }
 
-  const userId = session.user.id;
-  await markSyncStarted(userId);
-
   try {
-    const [calendar, events] = await Promise.all([
-      fetchContributionCalendar(octokit),
-      fetchRecentActivity(octokit),
-    ]);
-    // Calendar first: storeActivity marks the integration synced as its last step.
-    await storeContributionDays(userId, calendar);
-    const stored = await storeActivity(userId, events);
-    return Response.json({ ...stored, days: calendar.length });
+    return Response.json(await syncGitHubUser(session.user.id, octokit));
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
     console.error("GitHub sync failed", error);
-    // The reason is kept on the integration row, not sent to the client: it can
-    // carry GitHub API detail.
-    await markSyncFailed(userId, message);
     return Response.json({ error: "Sync failed" }, { status: 502 });
   }
 }

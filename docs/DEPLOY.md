@@ -25,6 +25,7 @@ Set these in Vercel under **Settings > Environment Variables**. `NEXT_PUBLIC_*` 
 | `GITHUB_CLIENT_ID` | production OAuth app | production OAuth app | |
 | `GITHUB_CLIENT_SECRET` | production OAuth app | production OAuth app | |
 | `NEXT_PUBLIC_SITE_URL` | `https://<prod-domain>` | leave unset | Drives canonical URLs, sitemap, OG image, JSON-LD (`src/lib/site.ts`). Unset falls back to localhost, harmless on noindexed previews. |
+| `CRON_SECRET` | random secret, 16+ characters | leave unset | Protects `/api/cron/sync`. Vercel sends it as `Authorization: Bearer <CRON_SECRET>` on cron runs. Unset means the route answers 503, so local and previews boot without it. |
 
 Local values live in `.env` (gitignored). Template: `.env.example`.
 
@@ -61,6 +62,12 @@ One-off, in this order. The production domain is only known after the Vercel pro
 
   Always `db:generate` then `db:migrate`. Never `db:push` (no migration file, can drop columns, drifts from the migration history).
 - Rollback: Vercel > Deployments > pick the last good one > **Promote to Production** (or Instant Rollback). Migrations are not rolled back automatically; keep them additive.
+
+## Auto-sync
+
+`vercel.json` schedules one daily cron, `0 18 * * *` (UTC, so 2am Manila), that calls `GET /api/cron/sync`. It only runs on the production deployment. The route syncs every user with a GitHub integration one by one, skips anyone synced in the last 12 hours, and stops starting new syncs after about 250 seconds (`maxDuration` is 300). One user failing does not stop the rest; the failure is saved on their integration row like a manual sync. The response is `{ synced, skipped, failed }`.
+
+To run it by hand: `curl -H "Authorization: Bearer <CRON_SECRET>" https://<prod-domain>/api/cron/sync`. Vercel > Settings > Cron Jobs shows past runs and their logs.
 
 ## Not set up (on purpose)
 
