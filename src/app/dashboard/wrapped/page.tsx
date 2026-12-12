@@ -55,7 +55,7 @@ function FactList({ facts }: { facts: Fact[] }) {
 
 export default async function WrappedPage() {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/login?next=wrapped");
 
   const { user } = session;
   const name = user.name.trim();

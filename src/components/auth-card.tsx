@@ -23,11 +23,13 @@ function WeekArt() {
 type Props = {
   /** Present when GitHub bounced back with ?error=... */
   githubFailed: boolean;
+  /** Where to land after signing in, already checked by the login page. */
+  callbackURL: string;
 };
 
 /** Sign-in card. One GitHub OAuth flow covers both sign in and sign up:
  *  the account is created on first authorization. */
-export function AuthCard({ githubFailed }: Props) {
+export function AuthCard({ githubFailed, callbackURL }: Props) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
       <div className="flex w-full max-w-sm flex-col items-center rounded-card border border-glass-border p-8 text-center">
@@ -53,7 +55,11 @@ export function AuthCard({ githubFailed }: Props) {
         )}
 
         <div className="mt-6 w-full">
-          <GitHubSignInButton label="Continue with GitHub" errorCallbackURL="/login" />
+          <GitHubSignInButton
+            label="Continue with GitHub"
+            callbackURL={callbackURL}
+            errorCallbackURL="/login"
+          />
         </div>
 
         <p className="mt-4 text-xs leading-5 text-brand-300">

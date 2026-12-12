@@ -10,10 +10,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LoginPage(props: PageProps<"/login">) {
-  const session = await getSession();
-  if (session) redirect("/dashboard");
+/** Where ?next= may send you after sign-in. A fixed list, so it can't become an open redirect. */
+const nextPaths: Record<string, string> = { wrapped: "/dashboard/wrapped" };
 
-  const { error } = await props.searchParams;
-  return <AuthCard githubFailed={error !== undefined} />;
+export default async function LoginPage(props: PageProps<"/login">) {
+  const { error, next } = await props.searchParams;
+  const callbackURL = (typeof next === "string" && nextPaths[next]) || "/dashboard";
+
+  const session = await getSession();
+  if (session) redirect(callbackURL);
+
+  return <AuthCard githubFailed={error !== undefined} callbackURL={callbackURL} />;
 }

@@ -9,11 +9,13 @@ import { authClient } from "@/lib/auth-client";
  *  the pending state only needs to cover the round trip to our own API. */
 type Props = {
   label: string;
+  /** Where to land after signing in. */
+  callbackURL: string;
   /** Where Better Auth sends the browser when GitHub returns an error (it appends ?error=...). */
   errorCallbackURL: string;
 };
 
-export function GitHubSignInButton({ label, errorCallbackURL }: Props) {
+export function GitHubSignInButton({ label, callbackURL, errorCallbackURL }: Props) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -32,7 +34,7 @@ export function GitHubSignInButton({ label, errorCallbackURL }: Props) {
     setFailed(false);
     const { error } = await authClient.signIn.social({
       provider: "github",
-      callbackURL: "/dashboard",
+      callbackURL,
       errorCallbackURL,
     });
     if (error) {
