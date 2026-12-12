@@ -189,7 +189,7 @@ export default async function WrappedPage() {
                         {isPeak && (
                           <span className="flex items-center gap-1 rounded-chip bg-accent-primary px-2 py-0.5 font-medium text-brand-950">
                             <FiTrendingUp className="h-3 w-3" strokeWidth={2} aria-hidden />
-                            Busiest
+                            <span className="sr-only sm:not-sr-only">Busiest</span>
                           </span>
                         )}
                       </p>
