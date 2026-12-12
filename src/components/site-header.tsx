@@ -86,19 +86,19 @@ export function SiteHeader() {
     <>
       <div className="bg-accent-primary text-brand-950">
         <div className="mx-auto flex min-h-10 w-full max-w-6xl items-center justify-center gap-3 px-6 py-2 text-[13px]">
-          <p className="font-medium">Your whole GitHub year, on one board.</p>
-          <a
-            href="#how-it-works"
+          <p className="font-medium">GitHub Wrapped is here, private repos included.</p>
+          <Link
+            href="/wrapped"
             className="group flex shrink-0 items-center gap-1 rounded-chip font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-950"
           >
-            <span className="hidden sm:inline">See how it works</span>
-            <span className="sr-only sm:hidden">See how it works</span>
+            <span className="hidden sm:inline">See yours</span>
+            <span className="sr-only sm:hidden">See your GitHub Wrapped</span>
             <FiArrowRight
               className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
               strokeWidth={1.75}
               aria-hidden
             />
-          </a>
+          </Link>
         </div>
       </div>
 

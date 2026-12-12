@@ -5,8 +5,8 @@
  */
 export const site = {
   name: "g-track",
-  title: "g-track: developer activity tracking",
+  title: "g-track: GitHub Wrapped, stats and contribution heatmap",
   description:
-    "Track and visualize your developer activity. g-track pulls your GitHub commits, pull requests, issues, and reviews into one dashboard with an activity heatmap and charts.",
+    "See your year on GitHub: contributions, longest streak, busiest month and top repos, private work included. Get a Wrapped card, a heatmap and a README badge.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;

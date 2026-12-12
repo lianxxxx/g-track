@@ -38,8 +38,8 @@ const features = [
   },
   {
     icon: FiMessageCircle,
-    title: "A little roast",
-    body: "A short recap of your day, week, and year. It's not always nice.",
+    title: "Your GitHub Wrapped",
+    body: "Your year in one page, with a little roast and a card to share.",
   },
 ];
 
@@ -78,7 +78,7 @@ export function PreviewSection() {
             id="features-heading"
             className="max-w-xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl"
           >
-            Your activity, but with the <span className="italic">details</span>
+            Your GitHub stats, but with the <span className="italic">details</span>
           </h2>
           <p className="mt-4 max-w-md text-pretty text-lg leading-8 text-brand-300">
             GitHub shows you squares. We show you the whole story, in one

@@ -4,7 +4,7 @@ import { FiGithub } from "react-icons/fi";
 
 import { ContributionGraph } from "@/components/contribution-graph";
 import { CtaSection } from "@/components/cta-section";
-import { FaqSection, faqs } from "@/components/faq-section";
+import { FaqSection, faqJsonLd, faqs } from "@/components/faq-section";
 import { HowItWorks } from "@/components/how-it-works";
 import { PreviewSection } from "@/components/preview/preview-section";
 import { SiteFooter } from "@/components/site-footer";
@@ -25,16 +25,13 @@ const jsonLd = {
   url: site.url,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web",
-};
-
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: { "@type": "Answer", text: faq.answer },
-  })),
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: {
+    "@type": "Organization",
+    name: site.name,
+    url: site.url,
+    sameAs: ["https://github.com/lianxxxx/g-track"],
+  },
 };
 
 export default function Home() {
@@ -51,7 +48,7 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          __html: faqJsonLd(faqs),
         }}
       />
       <main className="flex-1">
@@ -63,8 +60,9 @@ export default function Home() {
             </h1>
 
             <p className="mt-6 max-w-md text-pretty text-base leading-7 text-brand-300 sm:text-lg sm:leading-8">
-              You&apos;re the main character. Act like it. Your commits, PRs,
-              issues, and reviews, all glowing on one board.
+              You&apos;re the main character. Act like it. Free GitHub stats,
+              a contribution heatmap, and a yearly Wrapped, private repos
+              included.
             </p>
 
             <Link
