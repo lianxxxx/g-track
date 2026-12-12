@@ -1,0 +1,10 @@
+{
+  "siteUrl": "https://g-track.leyanne.com",
+  "live": true,
+  "topic": "g-track turns a developer's GitHub activity into a dashboard, heatmap, public profile, README badge, and a yearly Wrapped recap",
+  "market": { "location_code": 2840, "language_code": "en", "label": "US, English" },
+  "extraMarkets": [],
+  "competitors": [],
+  "reportDir": "docs/seo",
+  "gitignoreReports": true
+}

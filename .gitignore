@@ -46,3 +46,6 @@ next-env.d.ts
 
 # impeccable skill per-machine cache
 .impeccable/hook.cache.json
+
+# SEO reports
+/docs/seo/
