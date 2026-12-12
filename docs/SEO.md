@@ -4,7 +4,7 @@ How SEO is set up in g-track and what to keep consistent. System design lives in
 
 ## Scope
 
-g-track is mostly an authenticated dashboard. The SEO surface is the **public marketing pages only** (currently just the landing page). The dashboard and API must never be indexed.
+g-track is mostly an authenticated dashboard. The SEO surface is the **public marketing pages only**: the landing page (`/`, main keyword "github stats") the GitHub Wrapped page (`/wrapped`, main keyword "github wrapped"), the README badge page (`/badge`, main keywords "github readme stats" and "github badges"), and opted-in public profiles (`/u/<login>`, "<name> github stats", listed in the sitemap from the database). The dashboard and API must never be indexed.
 
 ## Where everything lives
 

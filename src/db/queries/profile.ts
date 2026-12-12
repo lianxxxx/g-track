@@ -75,8 +75,21 @@ export async function getPublicProfile(githubLogin: string) {
       and(
         sql`lower(${profiles.githubLogin}) = lower(${githubLogin})`,
         eq(profiles.isPublic, true),
+        // Skip the user id placeholder left by a stale rename (see saveGitHubLogin).
+        ne(profiles.githubLogin, profiles.userId),
       ),
     )
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * Every opted-in profile, for the sitemap. Skips rows whose login is still the
+ * user id placeholder from a stale rename (see saveGitHubLogin).
+ */
+export async function listPublicProfiles() {
+  return db
+    .select({ githubLogin: profiles.githubLogin, updatedAt: profiles.updatedAt })
+    .from(profiles)
+    .where(and(eq(profiles.isPublic, true), ne(profiles.githubLogin, profiles.userId)));
 }

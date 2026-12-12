@@ -1,11 +1,21 @@
 # g-track
 
-> g-track is a developer activity tracking app. It pulls a developer's activity from GitHub (commits, pull requests, issues, reviews), normalizes it into a unified event model, and visualizes it as a dashboard with an activity heatmap and charts.
+> g-track is a free GitHub stats dashboard and yearly Wrapped. After signing in with GitHub it shows your contributions, streaks, a heatmap, top repos, and a Wrapped recap of your year with a shareable image. Private contributions count, and private repo names and titles are never public.
 
-Sign-in is via GitHub OAuth. The dashboard is private to each user; only the marketing pages are public.
+Sign-in is via GitHub OAuth. Each user's dashboard is private. Users can opt in to a public profile and a README badge, which only show counts.
+
+## Pages
+
+- [Home](https://g-track.leyanne.com/): what g-track is, features, and FAQ
+- [GitHub Wrapped](https://g-track.leyanne.com/wrapped): what a GitHub Wrapped shows, an example, and FAQ
+- [README badge](https://g-track.leyanne.com/badge): a GitHub stats badge for your README, how to add it, and FAQ
+- Public profiles at /u/<login>: opted-in users' GitHub stats and heatmap
 
 ## Features
 
-- GitHub activity sync: commits, pull requests, issues, and code reviews
-- Activity heatmap and per-day charts of a developer's work
-- Normalized event model designed to support more sources over time
+- GitHub stats: contributions, current and longest streak, busiest day, this week vs. last week
+- Contribution heatmap for the past year, private contributions included
+- GitHub Wrapped: your year so far, busiest month, biggest day, and a downloadable card
+- Public profile at /u/<login> and a README badge at /badge/<login> (opt-in, counts only)
+- Weekly goal, recent activity feed, and per-repo pages
+- Syncs automatically every day

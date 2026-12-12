@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { FiActivity, FiCalendar, FiGithub, FiZap } from "react-icons/fi";
 
 import { ActivityHeatmap } from "@/components/activity-heatmap";
-import { BrandMark } from "@/components/brand-logo";
+import { PublicPageHeader } from "@/components/public-page-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { getContributionYear } from "@/db/queries/activity";
 import { getPublicProfile } from "@/db/queries/profile";
 import { summarizeContributions } from "@/lib/contribution-stats";
@@ -24,11 +22,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!profile) return { title: "Profile not found", robots: { index: false, follow: false } };
 
   const name = profile.name.trim() || profile.githubLogin;
+  // Only opted-in profiles get here, so they can be indexed for "<name> github" searches.
   return {
-    title: `${name} on g-track`,
-    description: `${name}'s GitHub year on g-track: contributions, streak, and heatmap.`,
-    // Not in the index yet; we decide on public profile indexing later.
-    robots: { index: false, follow: true },
+    title: `${name} (@${profile.githubLogin}) GitHub stats`,
+    description: `${name}'s GitHub stats for the past year: total contributions, current streak, busiest day, and a contribution heatmap.`,
+    alternates: { canonical: `/u/${profile.githubLogin}` },
   };
 }
 
@@ -63,29 +61,7 @@ export default async function PublicProfilePage({ params }: Params) {
 
   return (
     <>
-      <header className="mt-6 px-6">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="flex w-fit items-center gap-2 rounded-item focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-primary"
-          >
-            <BrandMark size={30} alt="" />
-            <span className="font-heading text-lg font-semibold tracking-tight text-brand-50">
-              g-track
-            </span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link
-              href="/login"
-              className="inline-flex h-10 items-center gap-2 rounded-btn bg-accent-primary px-4.5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
-            >
-              <FiGithub className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-              Make yours
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicPageHeader ctaHref="/login" ctaLabel="Make yours" />
 
       <main className="flex-1 px-6 pb-24 pt-12">
         <div className="mx-auto w-full max-w-6xl">
