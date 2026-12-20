@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { IconType } from "react-icons";
 import {
   FiActivity,
   FiAward,
@@ -9,7 +8,6 @@ import {
   FiGithub,
   FiLock,
   FiSun,
-  FiTrendingUp,
   FiZap,
 } from "react-icons/fi";
 
@@ -17,6 +15,7 @@ import { CtaSection } from "@/components/cta-section";
 import { type Faq, FaqList, faqJsonLd } from "@/components/faq-section";
 import { PublicPageHeader } from "@/components/public-page-header";
 import { SiteFooter } from "@/components/site-footer";
+import { inkHatch } from "@/components/stat-charts";
 import { site } from "@/lib/site";
 
 /* Public, indexable page for "github wrapped" searches. The real Wrapped lives behind sign-in
@@ -39,13 +38,13 @@ export function generateMetadata(): Metadata {
 }
 
 /* Made-up numbers, only here to show what a Wrapped looks like. */
-const sampleFacts: { icon: IconType; title: string; line: string }[] = [
-  { icon: FiActivity, title: "1,284 contributions", line: "Everything on your GitHub graph since January 1." },
-  { icon: FiCheckCircle, title: "Active on 212 days", line: "Out of 341 so far this year." },
-  { icon: FiZap, title: "23 days in a row", line: "Your longest streak of the year." },
-  { icon: FiCalendar, title: "October was your busiest month", line: "186 contributions that month alone." },
-  { icon: FiSun, title: "Tuesdays are your day", line: "Your busiest day of the week." },
-  { icon: FiAward, title: "41 contributions on March 14", line: "Your biggest single day. What happened there?" },
+const sampleFacts = [
+  { icon: FiActivity, label: "Contributions", value: "1,284 since January 1" },
+  { icon: FiCheckCircle, label: "Active days", value: "212 out of 341" },
+  { icon: FiZap, label: "Longest streak", value: "23 days in a row" },
+  { icon: FiCalendar, label: "Busiest month", value: "October, with 186" },
+  { icon: FiSun, label: "Best weekday", value: "Tuesday" },
+  { icon: FiAward, label: "Biggest day", value: "March 14, with 41" },
 ];
 
 const sampleMonths = [
@@ -119,52 +118,51 @@ export default function WrappedLandingPage() {
           <div className="mx-auto w-full max-w-5xl">
             <h2
               id="sample-heading"
-              className="text-2xl font-semibold tracking-tight text-brand-50 sm:text-3xl"
+              className="text-balance text-center text-3xl font-semibold tracking-tight text-brand-50 sm:text-4xl"
             >
               What a Wrapped looks like
             </h2>
 
-            <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {sampleFacts.map(({ icon: Icon, title, line }) => (
-                <div key={title}>
-                  <Icon className="h-5 w-5 text-brand-300" strokeWidth={1.75} aria-hidden />
-                  <h3 className="mt-4 font-medium text-brand-50">{title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-brand-300">{line}</p>
-                </div>
-              ))}
-            </div>
+            <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+              <div>
+                <dl aria-label="Highlights" className="flex flex-col gap-2">
+                {sampleFacts.map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-center justify-between gap-4 rounded-item border border-glass-border bg-glass px-4 py-3">
+                    <dt className="flex items-center gap-3 text-sm text-brand-300">
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                      {label}
+                    </dt>
+                    <dd className="text-right text-sm font-medium text-brand-50">{value}</dd>
+                  </div>
+                ))}
+                </dl>
+              </div>
 
-            <h3 className="mt-12 font-heading text-lg font-medium text-brand-50">Month by month</h3>
-            <ol className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-              {sampleMonths.map(([month, count]) => {
-                const isPeak = count === samplePeak;
-                return (
-                  <li
-                    key={month}
-                    className={`rounded-item border bg-glass px-4 py-3 ${
-                      isPeak ? "border-accent-primary/50" : "border-glass-border"
-                    }`}
-                  >
-                    <p className="flex items-center justify-between text-xs text-brand-400">
-                      {month}
-                      {isPeak && (
-                        <span className="flex items-center gap-1 rounded-chip bg-accent-primary px-2 py-0.5 font-medium text-brand-950">
-                          <FiTrendingUp className="h-3 w-3" strokeWidth={2} aria-hidden />
-                          <span className="sr-only sm:not-sr-only">Busiest</span>
+              <div className="flex flex-col">
+                <ol aria-label="Contributions by month" className="flex min-h-44 flex-1 items-end gap-1.5 sm:gap-2">
+                  {sampleMonths.map(([month, count]) => {
+                    const isPeak = count === samplePeak;
+                    return (
+                      <li key={month} className="flex h-full flex-1 flex-col items-center justify-end">
+                        <span
+                          className={`text-[11px] tabular-nums ${isPeak ? "font-medium text-brand-50" : "text-brand-400"}`}
+                        >
+                          {count}
                         </span>
-                      )}
-                    </p>
-                    <p className="mt-1 text-lg font-medium tabular-nums text-brand-50">{count}</p>
-                    <div aria-hidden className="mt-3 h-1 overflow-hidden rounded-full bg-brand-800">
-                      <div
-                        className="h-full rounded-full bg-accent-primary"
-                        style={{ width: `${(count / samplePeak) * 100}%` }}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+                        <div
+                          aria-hidden
+                          className={`mt-1 w-full rounded-t-[4px] border border-brand-50 ${isPeak ? "bg-brand-50" : inkHatch}`}
+                          style={{ height: `${(count / samplePeak) * 75}%` }}
+                        />
+                        <span className={`mt-2 text-[10px] ${isPeak ? "text-brand-50" : "text-brand-400"}`}>
+                          {month}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
           </div>
         </section>
 
