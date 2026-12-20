@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-/* Split around the placeholder so the example can mark where the login goes. */
-const markdownParts = [`[![g-track](${site.url}/badge/`, ")]", `(${site.url}/u/`, ")"];
+/* The domain stays on one line so a hyphen in it never becomes the line break. */
+const domain = <span className="whitespace-nowrap">{site.url}</span>;
 
 const steps: Step[] = [
   { icon: FiGithub, title: "Sign in with GitHub", body: "Private counts included." },
@@ -128,13 +128,17 @@ export default function BadgeLandingPage() {
                   </p>
                   <pre className="whitespace-pre-wrap break-words px-5 pb-5 pt-2 font-mono text-sm leading-7 text-brand-50 sm:px-7 sm:pb-6 sm:pt-3 sm:text-[15px]">
                     <code>
-                      {markdownParts[0]}
+                      {"[![g-track]("}
+                      {domain}
+                      {"/badge/"}
                       <span className="text-accent-primary">your-login</span>
-                      {markdownParts[1]}
+                      {")]"}
                       <wbr />
-                      {markdownParts[2]}
+                      {"("}
+                      {domain}
+                      {"/u/"}
                       <span className="text-accent-primary">your-login</span>
-                      {markdownParts[3]}
+                      {")"}
                     </code>
                   </pre>
                 </div>
