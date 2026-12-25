@@ -60,7 +60,6 @@ export default async function RepoPage({ params }: { params: Promise<{ id: strin
   const events = await getRepoEvents(user.id, repo.id);
   const { byType } = summarizePeriod(periods[2], events);
   const weeks = countByWeek(events);
-  const peak = Math.max(0, ...weeks.map((week) => week.count));
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col lg:flex-row">
@@ -105,24 +104,7 @@ export default async function RepoPage({ params }: { params: Promise<{ id: strin
 
               <section aria-labelledby="weeks-heading" className={`${card} flex flex-col gap-6 p-5 sm:p-6`}>
                 <CardHeading id="weeks-heading" icon={FiCalendar} title="By week" meta="Last 13 weeks" />
-                <ul className="flex flex-col gap-3">
-                  {weeks.map((week) => (
-                    <li key={week.label}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="text-brand-100">{week.label}</span>
-                        <span className="tabular-nums text-brand-400">{week.count}</span>
-                      </div>
-                      <div className="mt-1.5 h-1 overflow-hidden rounded-[2px] bg-brand-800">
-                        {week.count > 0 && (
-                          <div
-                            className="h-full bg-brand-50"
-                            style={{ width: `${(week.count / peak) * 100}%` }}
-                          />
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <BarList rows={weeks} empty="No activity in this window." />
               </section>
             </div>
 
