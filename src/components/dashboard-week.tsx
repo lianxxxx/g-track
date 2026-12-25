@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import { inkHatch } from "@/components/stat-charts";
+import { plural } from "@/lib/format";
+
 const WEEK_MS = 7 * 86_400_000;
 
 type Props = {
@@ -8,10 +11,6 @@ type Props = {
   /** Events per week the user aims for, or null when there's no goal. */
   weeklyGoal: number | null;
 };
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
 
 /** Events in the last 7 days and in the 7 days before that. */
 function countWeeks(events: { occurredAt: Date }[]) {
@@ -52,12 +51,17 @@ export function DashboardWeek({ events, weeklyGoal }: Props) {
             aria-valuemin={0}
             aria-valuemax={weeklyGoal}
             aria-valuenow={Math.min(thisWeek, weeklyGoal)}
-            className="mt-2 h-1 overflow-hidden rounded-[2px] bg-brand-800"
+            className="mt-2 h-3 rounded-[4px] border border-brand-700"
           >
-            <div
-              className="h-full bg-brand-50"
-              style={{ width: `${Math.min((thisWeek / weeklyGoal) * 100, 100)}%` }}
-            />
+            {/* Same outlined bar as the lists below: hatched on the way, solid once the goal is hit. */}
+            {thisWeek > 0 && (
+              <div
+                className={`-m-px h-[calc(100%+2px)] rounded-[4px] border border-brand-50 ${
+                  thisWeek >= weeklyGoal ? "bg-brand-50" : inkHatch
+                }`}
+                style={{ width: `calc(${Math.min(Math.max((thisWeek / weeklyGoal) * 100, 3), 100)}% + 2px)` }}
+              />
+            )}
           </div>
         </div>
       ) : (

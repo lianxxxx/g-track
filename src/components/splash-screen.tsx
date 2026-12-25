@@ -7,27 +7,21 @@ import { LoadingScreen } from "@/components/loading-screen";
 const FADE_MS = 300;
 /* The loading bar runs to full (200ms in LoadingScreen) before the fade starts. */
 const FINISH_MS = 200;
-/* Safety cap: leave even if load/fonts never settle (e.g. tab opened in the background). */
-const MAX_WAIT_MS = 4000;
+/* Safety cap: leave even if the fonts never settle (e.g. a slow or dropped connection). */
+const MAX_WAIT_MS = 2500;
 
 /** Full-page brand splash on a hard load of the landing page. Rendered on the server so it
- *  is already in place at first paint, then fades out as soon as the page is actually ready
- *  (window load + fonts). No artificial hold: on a fast connection it is only a brief flash. */
+ *  is already in place at first paint, then fades out once the page is interactive and its fonts
+ *  are in. It doesn't wait for the window load event, which every image can hold up. No artificial hold: on a fast connection it is only a brief flash. */
 export function SplashScreen() {
   const [phase, setPhase] = useState<"shown" | "leaving" | "done">("shown");
 
   useEffect(() => {
     let cancelled = false;
-    const loaded =
-      document.readyState === "complete"
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            window.addEventListener("load", () => resolve(), { once: true });
-          });
     const leave = () => {
       if (!cancelled) setPhase("leaving");
     };
-    Promise.all([loaded, document.fonts.ready]).then(leave);
+    document.fonts.ready.then(leave);
     const cap = setTimeout(leave, MAX_WAIT_MS);
     return () => {
       cancelled = true;

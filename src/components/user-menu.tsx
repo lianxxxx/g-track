@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { FiChevronDown, FiGift, FiLogOut, FiSettings } from "react-icons/fi";
 
+import { useMenu } from "@/components/use-menu";
 import { authClient } from "@/lib/auth-client";
 
 type Props = {
@@ -21,45 +22,28 @@ type Props = {
  *  header stays down to a theme toggle and one control. */
 export function UserMenu({ name, email, image, placement = "below" }: Props) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, rootProps } = useMenu();
   const isSide = placement === "side";
   const [pending, setPending] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    // pointerdown rather than click, so the menu closes before the press lands
-    // on whatever is underneath it.
-    const onPointerDown = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
+  const [failed, setFailed] = useState(false);
 
   async function signOut() {
     setPending(true);
-    const { error } = await authClient.signOut();
-    if (error) {
-      // Session is still valid; re-enable the item so the user can retry.
+    setFailed(false);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw new Error(error.message);
+      router.replace("/");
+      router.refresh();
+    } catch {
+      // The session is still valid; re-enable the item so the user can retry.
+      setFailed(true);
       setPending(false);
-      return;
     }
-    router.replace("/");
-    router.refresh();
   }
 
   return (
-    <div ref={menuRef} className="relative">
+    <div {...rootProps} className="relative">
       <button
         type="button"
         aria-haspopup="menu"
@@ -141,6 +125,11 @@ export function UserMenu({ name, email, image, placement = "below" }: Props) {
             <FiLogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
             {pending ? "Signing out" : "Sign out"}
           </button>
+          {failed && (
+            <p role="alert" className="px-3 pb-2 pt-1 text-xs leading-5 text-state-error">
+              That didn&apos;t work, you&apos;re still signed in. Try again.
+            </p>
+          )}
         </div>
       )}
     </div>

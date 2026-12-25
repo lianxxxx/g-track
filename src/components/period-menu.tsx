@@ -1,42 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { FiCheck, FiChevronDown } from "react-icons/fi";
 
 import { ArtIcon } from "@/components/art-icon";
+import { useMenu } from "@/components/use-menu";
 
 type Option = { key: string; label: string };
 
 /** "Last 7 days" dropdown. Each option is a link to `?period=`, so the server
  *  renders the chosen window and the choice survives a reload. */
 export function PeriodMenu({ options, current }: { options: Option[]; current: string }) {
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const { open, setOpen, rootProps } = useMenu();
   const selected = options.find((option) => option.key === current);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
-
   return (
-    <div ref={menuRef} className="relative">
+    <div {...rootProps} className="relative">
       <button
         type="button"
         aria-haspopup="menu"

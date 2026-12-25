@@ -7,9 +7,11 @@ import { FiActivity, FiCalendar, FiGithub, FiZap } from "react-icons/fi";
 import { ActivityHeatmap } from "@/components/activity-heatmap";
 import { PublicPageHeader } from "@/components/public-page-header";
 import { SiteFooter } from "@/components/site-footer";
+import { MonthChart } from "@/components/wrapped-parts";
 import { getContributionYear } from "@/db/queries/activity";
 import { getPublicProfile } from "@/db/queries/profile";
-import { summarizeContributions } from "@/lib/contribution-stats";
+import { countByMonth, summarizeContributions } from "@/lib/contribution-stats";
+import { plural } from "@/lib/format";
 
 type Params = { params: Promise<{ login: string }> };
 
@@ -40,17 +42,16 @@ export default async function PublicProfilePage({ params }: Params) {
   const { total, daily } = await getContributionYear(profile.userId);
   const { streak, longestStreak, busiestDay } = summarizeContributions(daily);
 
-  const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
   const stats = [
     {
       icon: FiActivity,
-      title: `${total.toLocaleString("en-US")} ${total === 1 ? "contribution" : "contributions"}`,
+      title: plural(total, "contribution"),
       line: "Across the past year on GitHub.",
     },
     {
       icon: FiZap,
-      title: streak > 0 ? `${days(streak)} in a row` : "No streak right now",
-      line: `Best run so far is ${days(longestStreak)}.`,
+      title: streak > 0 ? `${plural(streak, "day")} in a row` : "No streak right now",
+      line: `Best run so far is ${plural(longestStreak, "day")}.`,
     },
     {
       icon: FiCalendar,
@@ -110,6 +111,13 @@ export default async function PublicProfilePage({ params }: Params) {
             <div className="mt-6">
               <ActivityHeatmap days={daily} />
             </div>
+          </section>
+
+          <section aria-labelledby="months-heading" className="mt-12">
+            <h2 id="months-heading" className="font-heading text-lg font-medium text-brand-50">
+              Month by month
+            </h2>
+            <MonthChart months={countByMonth(daily)} className="mt-6 h-56" />
           </section>
         </div>
       </main>

@@ -17,20 +17,20 @@ import { ActivityHeatmap } from "@/components/activity-heatmap";
 import { BarList } from "@/components/bar-list";
 import { CardHeading } from "@/components/card-heading";
 import { CodingHours } from "@/components/coding-hours";
-import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { DashboardWeek } from "@/components/dashboard-week";
 import { PeriodMenu } from "@/components/period-menu";
 import { InkCurve } from "@/components/stat-charts";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { SyncButton } from "@/components/sync-button";
 import { getActivityOverview } from "@/db/queries/activity";
 import { getProfile } from "@/db/queries/profile";
 import { getSession } from "@/lib/auth";
 import { summarizeContributions } from "@/lib/contribution-stats";
+import { plural } from "@/lib/format";
 import { parsePeriod, periods, summarizePeriod } from "@/lib/insights";
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  robots: { index: false, follow: false },
 };
 
 /* No fill: cards are a hairline on the grain canvas, same as the landing bento. */
@@ -82,19 +82,15 @@ export default async function DashboardPage({
 
   const { streak, longestStreak, monthTrend, busiestDay } = summarizeContributions(daily);
   const insights = summarizePeriod(period, windowed);
-  // Repo names in Top repos link to their repo page; the window rows carry the project id.
-  const repoIds = new Map(windowed.map((event) => [event.project, event.projectId]));
-  const topRepos = insights.repos.map((repo) => {
-    const id = repoIds.get(repo.label);
-    return id ? { ...repo, href: `/dashboard/repos/${id}` } : repo;
-  });
+  const topRepos = insights.repos.map((repo) => ({ ...repo, href: `/dashboard/repos/${repo.id}` }));
+  // A quiet year still counts as synced: zero contributions isn't the same as nothing pulled in yet.
+  const hasSynced = Boolean(integration?.lastSyncedAt);
   const commitTimes = windowed
     .filter((event) => event.type === "commit")
     .map((event) => event.occurredAt.toISOString());
 
   const heroLine = bucketize(insights.events, period.days);
 
-  const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
   const trendLine =
     monthTrend.percent === null
       ? `${monthTrend.note}.`
@@ -104,13 +100,13 @@ export default async function DashboardPage({
   const stats = [
     {
       icon: FiActivity,
-      title: `${total.toLocaleString("en-US")} ${total === 1 ? "contribution" : "contributions"}`,
+      title: plural(total, "contribution"),
       line: trendLine,
     },
     {
       icon: FiZap,
-      title: streak > 0 ? `${days(streak)} in a row` : "No streak right now",
-      line: `Your best is ${days(longestStreak)}.`,
+      title: streak > 0 ? `${plural(streak, "day")} in a row` : "No streak right now",
+      line: `Your best is ${plural(longestStreak, "day")}.`,
     },
     {
       icon: FiCalendar,
@@ -120,183 +116,180 @@ export default async function DashboardPage({
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col lg:flex-row">
-      <DashboardSidebar name={name} email={user.email} image={user.image ?? null} />
-
-      <main className="min-w-0 flex-1 px-6 pb-24 pt-8 lg:pl-6 lg:pr-3 lg:pt-10">
-        <div className="w-full">
-          <div className="min-w-0 flex-1">
-            <section id="overview" className="scroll-mt-10">
-              <div className="flex flex-col gap-6 border-b border-glass-border pb-8 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-4">
-                  {user.image && (
-                    <Image
-                      src={user.image}
-                      alt=""
-                      width={56}
-                      height={56}
-                      className="h-12 w-12 shrink-0 rounded-full sm:h-14 sm:w-14"
-                    />
-                  )}
-                  <div>
-                    <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-brand-50 sm:text-4xl">
-                      Hi, <span className="italic">{firstName}!</span>
-                    </h1>
-                    <p className="mt-1 text-sm text-brand-300">
-                      {integration?.lastSyncedAt ? (
-                        <>
-                          Synced {timeAgo(integration.lastSyncedAt)}.{" "}
-                          {syncQuip(integration.lastSyncedAt)}
-                        </>
-                      ) : (
-                        "Pull your GitHub activity and the board fills up."
-                      )}
-                    </p>
-                  </div>
+    <>
+      <ScrollToHash />
+      <div className="w-full">
+        <div className="min-w-0 flex-1">
+          <section id="overview" className="scroll-mt-20 lg:scroll-mt-10">
+            <div className="flex flex-col gap-6 border-b border-glass-border pb-8 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                {user.image && (
+                  <Image
+                    src={user.image}
+                    alt=""
+                    width={56}
+                    height={56}
+                    className="h-12 w-12 shrink-0 rounded-full sm:h-14 sm:w-14"
+                  />
+                )}
+                <div>
+                  <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight text-brand-50 sm:text-4xl">
+                    Hi, <span className="italic">{firstName}!</span>
+                  </h1>
+                  <p className="mt-1 text-sm text-brand-300">
+                    {integration?.lastSyncedAt ? (
+                      <>
+                        Synced {timeAgo(integration.lastSyncedAt)}.{" "}
+                        {syncQuip(integration.lastSyncedAt)}
+                      </>
+                    ) : (
+                      "Pull your GitHub activity and the board fills up."
+                    )}
+                  </p>
                 </div>
-                {/* The empty state below has its own sync button, so these only show once there's data. */}
-                {total > 0 && (
-                  <div className="flex shrink-0 items-start gap-2">
-                    <PeriodMenu
-                      options={periods.map(({ key, label }) => ({ key, label }))}
-                      current={period.key}
-                    />
-                    <SyncButton />
+              </div>
+              {/* The empty state below has its own sync button, so these only show once there's data. */}
+              {hasSynced && (
+                <div className="flex shrink-0 items-start gap-2">
+                  <PeriodMenu
+                    options={periods.map(({ key, label }) => ({ key, label }))}
+                    current={period.key}
+                  />
+                  <SyncButton />
+                </div>
+              )}
+            </div>
+
+            {integration?.status === "error" && (
+              <p
+                role="alert"
+                className="mt-8 rounded-item border border-state-error/30 bg-state-error/10 px-4 py-3 text-sm text-state-error"
+              >
+                The last sync didn&apos;t finish. Try again in a moment.
+              </p>
+            )}
+
+            {hasSynced && (
+              // Reads top-down: the number, then the roast in a quieter voice. The period is in the dropdown.
+              // The window's ink line sits beside it as the picture, not under it as a rule.
+              <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,24rem)_1fr] md:items-end md:gap-12">
+                <div>
+                  <p className="flex items-baseline gap-2">
+                    <span className="font-heading text-3xl font-medium leading-none tracking-tight text-brand-50 tabular-nums">
+                      {insights.total}
+                    </span>
+                    <span className="text-base text-brand-300">
+                      {insights.total === 1 ? "event" : "events"}
+                    </span>
+                  </p>
+                  <p className="mt-4 text-balance text-sm text-brand-300">
+                    {insights.roast}
+                  </p>
+                </div>
+
+                {insights.total > 0 && (
+                  <div aria-hidden className="text-brand-50">
+                    <InkCurve values={heroLine} width={300} height={60} className="h-24" />
                   </div>
                 )}
               </div>
-
-              {integration?.status === "error" && (
-                <p
-                  role="alert"
-                  className="mt-8 rounded-item border border-state-error/30 bg-state-error/10 px-4 py-3 text-sm text-state-error"
-                >
-                  The last sync didn&apos;t finish. Try again in a moment.
-                </p>
-              )}
-
-              {total > 0 && (
-                // Reads top-down: the number, then the roast in a quieter voice. The period is in the dropdown.
-                // The window's ink line sits beside it as the picture, not under it as a rule.
-                <div className="mt-12 grid gap-8 md:grid-cols-[minmax(0,24rem)_1fr] md:items-end md:gap-12">
-                  <div>
-                    <p className="flex items-baseline gap-2">
-                      <span className="font-heading text-3xl font-medium leading-none tracking-tight text-brand-50 tabular-nums">
-                        {insights.total}
-                      </span>
-                      <span className="text-base text-brand-300">
-                        {insights.total === 1 ? "event" : "events"}
-                      </span>
-                    </p>
-                    <p className="mt-4 text-balance text-sm text-brand-300">
-                      {insights.roast}
-                    </p>
-                  </div>
-
-                  {insights.total > 0 && (
-                    <div aria-hidden className="text-brand-50">
-                      <InkCurve values={heroLine} width={300} height={60} className="h-24" />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {total > 0 && (
-                <DashboardWeek events={windowed} weeklyGoal={profile?.weeklyGoal ?? null} />
-              )}
-            </section>
-
-            {total === 0 ? (
-              <div className={`${card} mt-12 flex flex-col items-center p-8 text-center sm:p-12`}>
-                <span
-                  aria-hidden
-                  className="flex h-12 w-12 items-center justify-center rounded-item border border-glass-border text-brand-100"
-                >
-                  <FiGithub className="h-6 w-6" strokeWidth={1.75} />
-                </span>
-                <h2 className="mt-5 text-lg font-semibold text-brand-50">Nothing synced yet</h2>
-                <p className="mt-2 max-w-sm leading-7 text-brand-300">
-                  Your commits, pull requests, issues, and reviews land here. GitHub keeps about
-                  90 days of activity, so the first sync covers roughly the last three months.
-                </p>
-                <div className="mt-7">
-                  <SyncButton label="Sync my activity" />
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="mt-12 mb-12 grid gap-8 md:grid-cols-3">
-                  {stats.map(({ icon: Icon, title, line }) => (
-                    <div key={title}>
-                      <Icon className="h-5 w-5 text-brand-300" strokeWidth={1.75} aria-hidden />
-                      <p className="mt-4 font-medium text-brand-50">{title}</p>
-                      <p className="mt-1 text-sm leading-6 text-brand-300">{line}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <section
-                  id="heatmap"
-                  aria-labelledby="heatmap-heading"
-                  className={`${card} mt-8 scroll-mt-10 p-5 sm:p-6`}
-                >
-                  <CardHeading id="heatmap-heading" icon={FiGrid} title="Contributions" meta="Past year" />
-                  <div className="mt-6">
-                    <ActivityHeatmap days={daily} />
-                  </div>
-                </section>
-
-                <section
-                  id="insights"
-                  aria-label="Insights"
-                  className="mt-8 grid scroll-mt-10 gap-6 md:grid-cols-2"
-                >
-                  <div className={`${card} flex flex-col gap-6 p-5 sm:p-6`}>
-                    <CardHeading icon={FiLayers} title="By type" meta={period.label} />
-                    <BarList rows={insights.byType} empty="No activity in this window." />
-                  </div>
-                  <div className={`${card} flex flex-col gap-6 p-5 sm:p-6`}>
-                    <CardHeading icon={FiFolder} title="Top repos" meta={period.label} />
-                    <BarList
-                      rows={topRepos}
-                      total={insights.total}
-                      empty="No repos in this window."
-                    />
-                  </div>
-                </section>
-
-                <div id="hours" className="mt-12 mb-12 scroll-mt-10">
-                  <CodingHours commitTimes={commitTimes} />
-                </div>
-
-                <section
-                  id="activity"
-                  aria-labelledby="activity-heading"
-                  className={`${card} mt-8 scroll-mt-10 p-5 sm:p-6`}
-                >
-                  <CardHeading
-                    id="activity-heading"
-                    icon={FiList}
-                    title="Recent activity"
-                    meta={`Latest ${RECENT_EVENTS} events`}
-                  />
-                  <div className="mt-6">
-                    <ActivityFeed
-                      events={windowed.slice(0, RECENT_EVENTS)}
-                      empty="Nothing in the last 90 days. Suspiciously quiet."
-                    />
-                  </div>
-                </section>
-
-                <p className="mt-6 text-xs text-brand-400">
-                  Contributions and streaks cover your full GitHub year. Everything else uses your
-                  public GitHub events from the last 90 days.
-                </p>
-              </>
             )}
-          </div>
+
+            {hasSynced && (
+              <DashboardWeek events={windowed} weeklyGoal={profile?.weeklyGoal ?? null} />
+            )}
+          </section>
+
+          {!hasSynced ? (
+            <div className={`${card} mt-12 flex flex-col items-center p-8 text-center sm:p-12`}>
+              <span
+                aria-hidden
+                className="flex h-12 w-12 items-center justify-center rounded-item border border-glass-border text-brand-100"
+              >
+                <FiGithub className="h-6 w-6" strokeWidth={1.75} />
+              </span>
+              <h2 className="mt-5 text-lg font-semibold text-brand-50">Nothing synced yet</h2>
+              <p className="mt-2 max-w-sm leading-7 text-brand-300">
+                Your commits, pull requests, issues, and reviews land here. GitHub keeps about
+                90 days of activity, so the first sync covers roughly the last three months.
+              </p>
+              <div className="mt-7">
+                <SyncButton label="Sync my activity" />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="mt-12 mb-12 grid gap-8 md:grid-cols-3">
+                {stats.map(({ icon: Icon, title, line }) => (
+                  <div key={title}>
+                    <Icon className="h-5 w-5 text-brand-300" strokeWidth={1.75} aria-hidden />
+                    <p className="mt-4 font-medium text-brand-50">{title}</p>
+                    <p className="mt-1 text-sm leading-6 text-brand-300">{line}</p>
+                  </div>
+                ))}
+              </div>
+
+              <section
+                id="heatmap"
+                aria-labelledby="heatmap-heading"
+                className={`${card} mt-8 scroll-mt-20 lg:scroll-mt-10 p-5 sm:p-6`}
+              >
+                <CardHeading id="heatmap-heading" icon={FiGrid} title="Contributions" meta="Past year" />
+                <div className="mt-6">
+                  <ActivityHeatmap days={daily} />
+                </div>
+              </section>
+
+              <section
+                id="insights"
+                aria-label="Insights"
+                className="mt-8 grid scroll-mt-20 grid-cols-1 gap-6 md:grid-cols-2 lg:scroll-mt-10"
+              >
+                <div className={`${card} flex flex-col gap-6 p-5 sm:p-6`}>
+                  <CardHeading icon={FiLayers} title="By type" meta={period.label} />
+                  <BarList rows={insights.byType} empty="No activity in this window." />
+                </div>
+                <div className={`${card} flex flex-col gap-6 p-5 sm:p-6`}>
+                  <CardHeading icon={FiFolder} title="Top repos" meta={period.label} />
+                  <BarList
+                    rows={topRepos}
+                    total={insights.total}
+                    empty="No repos in this window."
+                  />
+                </div>
+              </section>
+
+              <div id="hours" className="mt-12 mb-12 scroll-mt-20 lg:scroll-mt-10">
+                <CodingHours commitTimes={commitTimes} />
+              </div>
+
+              <section
+                id="activity"
+                aria-labelledby="activity-heading"
+                className={`${card} mt-8 scroll-mt-20 lg:scroll-mt-10 p-5 sm:p-6`}
+              >
+                <CardHeading
+                  id="activity-heading"
+                  icon={FiList}
+                  title="Recent activity"
+                  meta={`Latest ${RECENT_EVENTS} events`}
+                />
+                <div className="mt-6">
+                  <ActivityFeed
+                    events={windowed.slice(0, RECENT_EVENTS)}
+                    empty="Nothing in the last 90 days. Suspiciously quiet."
+                  />
+                </div>
+              </section>
+
+              <p className="mt-6 text-xs text-brand-400">
+                Contributions and streaks cover your full GitHub year. Everything else uses your
+                public GitHub events from the last 90 days.
+              </p>
+            </>
+          )}
         </div>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

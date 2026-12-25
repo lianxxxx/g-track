@@ -32,12 +32,15 @@ export function GitHubSignInButton({ label, callbackURL, errorCallbackURL }: Pro
   async function signIn() {
     setPending(true);
     setFailed(false);
-    const { error } = await authClient.signIn.social({
-      provider: "github",
-      callbackURL,
-      errorCallbackURL,
-    });
-    if (error) {
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "github",
+        callbackURL,
+        errorCallbackURL,
+      });
+      if (error) throw new Error(error.message);
+    } catch {
+      // Also where a dropped connection lands, so the button never stays stuck.
       setFailed(true);
       setPending(false);
     }

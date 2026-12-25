@@ -6,14 +6,14 @@ import { BrandMark } from "@/components/brand-logo";
 import { inkHatch } from "@/components/stat-charts";
 
 type Props = {
-  /** The page is ready: the bar snaps to full. Without it (route loading.tsx) the screen just
-   *  unmounts when the segment streams in, wherever the bar got to. */
-  done?: boolean;
+  /** The page is ready: the bar snaps to full. */
+  done: boolean;
 };
 
 /* Brand loading state: mark, hatched progress bar, and tagline fade up together.
-   Used by the route-level loading.tsx fallback and by the first-load splash on the landing page. */
-export function LoadingScreen({ done = false }: Props) {
+   Used by the first-load splash on the landing page. There is no root loading.tsx on purpose: it
+   would start streaming before a page can call notFound(), so a missing profile would answer 200. */
+export function LoadingScreen({ done }: Props) {
   // Starts empty, then one frame later eases toward 90%: fast at first, slowing the longer the
   // wait, like a real progress bar. `done` interrupts that and runs the rest quickly, so a fast
   // load gets a fast bar.

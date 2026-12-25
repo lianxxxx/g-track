@@ -23,8 +23,8 @@ const features = [
   },
   {
     icon: FiTrendingUp,
-    title: "This week vs. usual",
-    body: "Know if you're ahead of your normal pace or slacking.",
+    title: "This week vs. last",
+    body: "Know if you're ahead of last week or slacking.",
   },
   {
     icon: FiTarget,
@@ -34,7 +34,7 @@ const features = [
   {
     icon: FiGitCommit,
     title: "Latest push",
-    body: "Your newest commit, with its repo and branch, right after you sync.",
+    body: "Your newest commit, with its repo and a link, right after you sync.",
   },
   {
     icon: FiMessageCircle,

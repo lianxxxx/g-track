@@ -95,40 +95,57 @@ const pages = [
   { href: "/dashboard/settings", label: "Settings", icon: FiSettings },
 ];
 
-type Props = { name: string; email: string; image: string | null };
+type Props = {
+  name: string;
+  email: string;
+  image: string | null;
+  /** False before the first sync, when the board has no sections to jump to yet. */
+  hasBoard: boolean;
+};
 
-/** Left rail on large screens; a plain top bar below that, where the page is one column anyway. */
-export function DashboardSidebar({ name, email, image }: Props) {
+/** Left rail on large screens. Below that, a top bar with the same links in a row that scrolls sideways. */
+export function DashboardSidebar({ name, email, image, hasBoard }: Props) {
   const [activeId, setActiveId] = useState(sections[0].id);
   const [expanded, setExpanded] = useState(false);
   const pathname = usePathname();
   // On the other dashboard pages the anchors go back to the board, and none of them is current.
   const onBoard = pathname === "/dashboard";
+  const boardSections = hasBoard ? sections : sections.slice(0, 1);
 
-  // Scrollspy, same band as the home page header: a section is current while it
-  // crosses 25%-40% down the viewport.
+  // Scrollspy: the current section is the last one that has reached the upper part of the screen.
+  // It looks the sections up on every scroll instead of observing them once, because this
+  // sidebar outlives the pages and the board's sections stream in after it.
   useEffect(() => {
-    const targets = sections
-      .map((section) => document.getElementById(section.id))
-      .filter((element): element is HTMLElement => element !== null);
-    if (targets.length === 0) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      const reached = sections.filter(({ id }) => {
+        const element = document.getElementById(id);
+        return element !== null && element.getBoundingClientRect().top <= line;
+      });
+      setActiveId((reached.at(-1) ?? sections[0]).id);
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(update);
+    };
 
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        const current = sections.find((section) => visible.has(section.id));
-        if (current) setActiveId(current.id);
-      },
-      { rootMargin: "-25% 0px -60% 0px" },
-    );
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
 
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, []);
+  // A plain anchor on the board; from the other pages, a route link so the app doesn't reload.
+  const SectionLink = onBoard ? "a" : Link;
+  const sectionHref = (id: string) => (onBoard ? `#${id}` : `/dashboard#${id}`);
+
+  const pillClass = (isActive: boolean) =>
+    `flex h-9 shrink-0 items-center rounded-item border px-3 text-sm focus-visible:outline-2 focus-visible:outline-accent-primary ${
+      isActive ? "border-brand-50 text-brand-50" : "border-glass-border text-brand-300"
+    }`;
 
   const itemClass = (isActive: boolean) =>
     `flex rounded-item transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
@@ -175,6 +192,34 @@ export function DashboardSidebar({ name, email, image }: Props) {
           <UserMenu name={name} email={email} image={image} />
         </div>
       </header>
+      <nav
+        aria-label="Dashboard"
+        className="sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-glass-border bg-page/90 px-6 py-3 backdrop-blur-xl [scrollbar-width:none] lg:hidden"
+      >
+        {boardSections.map((section) => {
+          const isActive = onBoard && section.id === activeId;
+          return (
+            <SectionLink
+              key={section.id}
+              href={sectionHref(section.id)}
+              aria-current={isActive ? "location" : undefined}
+              className={pillClass(isActive)}
+            >
+              {section.short}
+            </SectionLink>
+          );
+        })}
+        {pages.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            className={pillClass(pathname === href)}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       {/* Full-height rail, YouTube style. Collapsed: icon with a small label under it.
           Expanded: icon and label in a row. The active item gets a filled rounded square. */}
@@ -202,18 +247,18 @@ export function DashboardSidebar({ name, email, image }: Props) {
             aria-label="Dashboard"
             className={`mt-6 flex flex-col gap-1 ${expanded ? "" : "items-center"}`}
           >
-            {sections.map((section) => {
+            {boardSections.map((section) => {
               const isActive = onBoard && section.id === activeId;
               return (
-                <a
+                <SectionLink
                   key={section.id}
-                  href={onBoard ? `#${section.id}` : `/dashboard#${section.id}`}
+                  href={sectionHref(section.id)}
                   aria-current={isActive ? "location" : undefined}
                   className={itemClass(isActive)}
                 >
                   {section.icon}
                   {expanded ? section.label : section.short}
-                </a>
+                </SectionLink>
               );
             })}
 
