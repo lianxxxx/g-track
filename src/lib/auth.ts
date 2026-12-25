@@ -20,6 +20,25 @@ export const auth = betterAuth({
     // was on still work, and get encrypted the next time their owner signs in.
     encryptOAuthTokens: process.env.NODE_ENV === "production",
   },
+  databaseHooks: {
+    account: {
+      update: {
+        // GitHub sends no expiry for a token that never expires, and Better Auth then leaves the
+        // previous token's expiry and refresh token in place. The new token would look expired and
+        // every sync would fail trying to refresh it, so what didn't come with it is cleared.
+        before: async (account) => {
+          if (!account.accessToken || account.accessTokenExpiresAt) return;
+          return {
+            data: {
+              accessTokenExpiresAt: null,
+              refreshToken: account.refreshToken ?? null,
+              refreshTokenExpiresAt: account.refreshTokenExpiresAt ?? null,
+            },
+          };
+        },
+      },
+    },
+  },
   user: {
     // Better Auth only allows this within a day of signing in. On its own it deletes sessions,
     // accounts, then the user in separate queries, and a failure in between would sign the person
