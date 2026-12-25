@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { htmlClassName, themeInitScript } from "./root-document";
+import { htmlClassName } from "./root-document";
 import { site } from "@/lib/site";
+import { themeInitScript } from "@/lib/theme";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

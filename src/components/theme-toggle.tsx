@@ -2,8 +2,7 @@
 
 import { useId, type MouseEvent } from "react";
 
-/* Must match the key read by the theme init script in src/app/layout.tsx. */
-const THEME_STORAGE_KEY = "g-track-theme";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 
 function applyNextTheme() {
   const root = document.documentElement;

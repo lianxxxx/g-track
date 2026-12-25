@@ -2,7 +2,7 @@ import { Geist_Mono, Sora } from "next/font/google";
 import localFont from "next/font/local";
 
 /* Shared by the root layout and global-error.tsx, which replaces the layout and has to set up
-   its own <html> with the same fonts and theme. */
+   its own <html> with the same fonts. The theme script lives in src/lib/theme.ts. */
 
 const sora = Sora({
   subsets: ["latin"],
@@ -25,6 +25,3 @@ const geistMono = Geist_Mono({
 });
 
 export const htmlClassName = `${sora.variable} ${uncutSans.variable} ${geistMono.variable} h-full antialiased`;
-
-/* Runs before first paint so a stored light theme doesn't flash dark. Dark is the default. */
-export const themeInitScript = `try{if(localStorage.getItem("g-track-theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;

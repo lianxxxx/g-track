@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -32,10 +33,16 @@ function digestOf(error: unknown) {
 type Props = {
   error: unknown;
   retry: () => void;
+  /** Where the way out leads: the board for errors inside the dashboard. */
+  homeHref?: "/" | "/dashboard";
 };
 
 /** The 500 screen, shared by error.tsx and global-error.tsx. Shows a reference code, never the error itself. */
-export function ErrorScreen({ error, retry }: Props) {
+export function ErrorScreen({ error, retry, homeHref = "/" }: Props) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   const digest = digestOf(error);
 
   return (
@@ -90,10 +97,10 @@ export function ErrorScreen({ error, retry }: Props) {
               Try again
             </button>
             <Link
-              href="/"
+              href={homeHref}
               className="flex h-12 items-center rounded-item border border-glass-border px-7 text-sm font-medium text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
-              Back home
+              {homeHref === "/" ? "Back home" : "Back to the board"}
             </Link>
           </div>
 
