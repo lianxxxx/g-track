@@ -1,6 +1,7 @@
 import { getContributionYear } from "@/db/queries/activity";
 import { getPublicProfile } from "@/db/queries/profile";
 import { summarizeContributions } from "@/lib/contribution-stats";
+import { plural } from "@/lib/format";
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 /** Rough width of one character at 11px. Close enough without measuring real glyphs. */
@@ -38,8 +39,6 @@ function badgeSvg(label: string, message: string, color: string) {
 </g>
 </svg>`;
 }
-
-const plural = (count: number, word: string) => `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
 
 export async function GET(_request: Request, { params }: { params: Promise<{ login: string }> }) {
   const { login } = await params;

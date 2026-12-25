@@ -1,5 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { getGitHubClient } from "@/lib/github/client";
+import { describeError, needsGitHubSignIn } from "@/lib/github/errors";
 import { syncGitHubUser } from "@/lib/sync";
 
 // Each push costs an extra GitHub call to expand its commits, so a first sync
@@ -13,15 +14,17 @@ export async function POST() {
     return Response.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  const octokit = await getGitHubClient();
-  if (!octokit) {
-    return Response.json({ error: "No GitHub account linked" }, { status: 400 });
-  }
-
   try {
-    return Response.json(await syncGitHubUser(session.user.id, octokit));
+    const result = await syncGitHubUser(session.user.id, getGitHubClient);
+    if (!result) {
+      return Response.json({ error: "Synced a moment ago" }, { status: 429 });
+    }
+    return Response.json(result);
   } catch (error) {
-    console.error("GitHub sync failed", error);
+    if (needsGitHubSignIn(error)) {
+      return Response.json({ error: "GitHub access expired" }, { status: 403 });
+    }
+    console.error("GitHub sync failed:", describeError(error));
     return Response.json({ error: "Sync failed" }, { status: 502 });
   }
 }

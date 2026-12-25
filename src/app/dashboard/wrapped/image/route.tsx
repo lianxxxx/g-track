@@ -2,12 +2,9 @@ import { ImageResponse } from "next/og";
 
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
+import { plural } from "@/lib/format";
 
 const size = { width: 1200, height: 630 };
-
-function plural(count: number, word: string) {
-  return `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
-}
 
 /** The Wrapped recap as a 1200x630 PNG. `?download=1` saves it as a file instead of opening it. */
 export async function GET(request: Request) {

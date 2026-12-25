@@ -2,6 +2,8 @@ import type { Octokit, RestEndpointMethodTypes } from "@octokit/rest";
 import { z } from "zod";
 
 import type { ActivityType } from "@/db/schema/app";
+import { INSIGHTS_DAYS } from "@/lib/contribution-stats";
+import { statusOf } from "@/lib/github/errors";
 
 type GitHubEvent =
   RestEndpointMethodTypes["activity"]["listEventsForAuthenticatedUser"]["response"]["data"][number];
@@ -152,7 +154,7 @@ export function normalizeEvent(event: GitHubEvent): NormalizedEvent[] {
   }
 }
 
-/** The commit fields we store, shared by the compare and single-commit calls. */
+/** The commit fields we store, shared by the compare and list calls. */
 type CommitLike = {
   sha: string;
   html_url: string;
@@ -164,7 +166,9 @@ type CommitLike = {
 /**
  * A PushEvent payload only names its range (`before...head`), so the commits
  * themselves are fetched per push. Compare returns at most 250 commits, which
- * no ordinary push exceeds.
+ * no ordinary push exceeds. A new branch has nothing to compare against, so its
+ * recent commits by the user are listed instead; the ones already stored from
+ * another branch share a sha and dedup.
  */
 async function expandPush(
   octokit: Octokit,
@@ -183,10 +187,16 @@ async function expandPush(
   try {
     const commits: CommitLike[] =
       before === EMPTY_SHA
-        ? [
-            (await octokit.rest.repos.getCommit({ owner, repo: name, ref: head }))
-              .data,
-          ]
+        ? (
+            await octokit.rest.repos.listCommits({
+              owner,
+              repo: name,
+              sha: head,
+              author: login,
+              since: new Date(Date.now() - INSIGHTS_DAYS * 86_400_000).toISOString(),
+              per_page: 100,
+            })
+          ).data
         : (
             await octokit.rest.repos.compareCommits({
               owner,
@@ -211,9 +221,11 @@ async function expandPush(
           externalId: commit.sha,
         }))
     );
-  } catch {
+  } catch (error) {
     // A force-pushed or deleted range no longer compares. One push failing
-    // shouldn't sink the whole sync.
+    // shouldn't sink the whole sync, and the next sync tries the same push again
+    // for as long as GitHub still lists it. Status only: messages can name private repos.
+    console.warn(`Skipped a push that couldn't be expanded (status ${statusOf(error) ?? "unknown"})`);
     return [];
   }
 }

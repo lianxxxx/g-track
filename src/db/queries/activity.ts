@@ -1,4 +1,5 @@
-import { and, asc, desc, eq, gte, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, notInArray, or, sql } from "drizzle-orm";
+import { cache } from "react";
 
 import { db } from "@/db";
 import {
@@ -8,14 +9,14 @@ import {
   projects,
 } from "@/db/schema/app";
 import type { NormalizedEvent } from "@/lib/github/activity";
-import { HEATMAP_DAYS } from "@/lib/contribution-stats";
+import { HEATMAP_DAYS, INSIGHTS_DAYS } from "@/lib/contribution-stats";
 import type { ContributionDay } from "@/lib/github/contributions";
 
 /** Upsert the per-user GitHub integration row. */
 function saveIntegration(
   userId: string,
   values: {
-    status: "idle" | "syncing" | "error";
+    status: "idle" | "error";
     lastSyncedAt?: Date;
     errorMessage: string | null;
   },
@@ -29,8 +30,34 @@ function saveIntegration(
     });
 }
 
-export function markSyncStarted(userId: string) {
-  return saveIntegration(userId, { status: "syncing", errorMessage: null });
+/** How long before a user can sync again: after a good sync, after a failed one, and while one is
+    still marked as running (a crashed run never clears the mark). The Sync button is cut off after a
+    minute. A cron sync could in theory run past two, and then a second one only repeats the work. */
+const SYNC_COOLDOWN_MS = { idle: 60_000, error: 15_000, syncing: 120_000 };
+
+/**
+ * Mark a sync as started, unless one is running or just finished. Returns false in that
+ * case. One conditional upsert, so two requests at the same moment can't both win.
+ */
+export async function claimSync(userId: string) {
+  const now = Date.now();
+  const cooledDown = (status: keyof typeof SYNC_COOLDOWN_MS) =>
+    and(
+      eq(integrations.status, status),
+      lt(integrations.updatedAt, new Date(now - SYNC_COOLDOWN_MS[status])),
+    );
+
+  const claimed = await db
+    .insert(integrations)
+    .values({ userId, source: "github", status: "syncing" })
+    .onConflictDoUpdate({
+      target: [integrations.userId, integrations.source],
+      set: { status: "syncing", errorMessage: null, updatedAt: new Date(now) },
+      setWhere: or(cooledDown("idle"), cooledDown("error"), cooledDown("syncing")),
+    })
+    .returning({ id: integrations.id });
+
+  return claimed.length > 0;
 }
 
 export function markSyncFailed(userId: string, message: string) {
@@ -179,10 +206,6 @@ export async function storeContributionDays(
     });
 }
 
-
-/** How far back the Events API reaches, so the insights window never claims more. */
-export const INSIGHTS_DAYS = 90;
-
 /**
  * The heatmap year from the contribution calendar: a full year, private
  * contributions included as counts, matching the user's GitHub profile.
@@ -204,26 +227,25 @@ export async function getContributionYear(userId: string) {
   return { total: daily.reduce((sum, row) => sum + row.count, 0), daily };
 }
 
-/** Everything the dashboard board renders: totals, sync state, the heatmap year, and the 90-day event window. */
-export async function getActivityOverview(userId: string) {
-  const [integration] = await db
-    .select({
-      status: integrations.status,
-      lastSyncedAt: integrations.lastSyncedAt,
-      errorMessage: integrations.errorMessage,
-    })
+/** The user's sync state, or null before their first sync. Cached per request: the dashboard
+ *  layout and the page both need it. */
+export const getSyncState = cache(async (userId: string) => {
+  const [row] = await db
+    .select({ status: integrations.status, lastSyncedAt: integrations.lastSyncedAt })
     .from(integrations)
     .where(
       and(eq(integrations.userId, userId), eq(integrations.source, "github")),
     )
     .limit(1);
+  return row ?? null;
+});
 
-  const { total, daily } = await getContributionYear(userId);
-
+/** Everything the dashboard board renders: totals, sync state, the heatmap year, and the 90-day event window. */
+export async function getActivityOverview(userId: string) {
   // Insights, coding hours, and the activity panel: every event in the window,
   // newest first. 90 days of one person's activity is a few hundred rows, small
   // enough to summarize in the page.
-  const windowed = await db
+  const windowedQuery = db
     .select({
       id: activityEvents.id,
       type: activityEvents.type,
@@ -231,6 +253,7 @@ export async function getActivityOverview(userId: string) {
       url: activityEvents.url,
       occurredAt: activityEvents.occurredAt,
       project: projects.name,
+      projectFullName: projects.fullName,
       projectId: projects.id,
     })
     .from(activityEvents)
@@ -246,10 +269,11 @@ export async function getActivityOverview(userId: string) {
     )
     .orderBy(desc(activityEvents.occurredAt));
 
-  return {
-    integration: integration ?? null,
-    total,
-    daily,
-    windowed,
-  };
+  const [integration, { total, daily }, windowed] = await Promise.all([
+    getSyncState(userId),
+    getContributionYear(userId),
+    windowedQuery,
+  ]);
+
+  return { integration, total, daily, windowed };
 }

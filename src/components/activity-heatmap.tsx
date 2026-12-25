@@ -1,4 +1,6 @@
 import { inkCell } from "@/components/stat-charts";
+import { currentDay } from "@/lib/contribution-stats";
+import { plural } from "@/lib/format";
 
 const WEEKS = 52;
 const DAYS = 7;
@@ -10,7 +12,7 @@ type Props = {
 };
 
 /** Counts to colour steps. Tuned for one developer, not a whole org. */
-export function levelOf(count: number) {
+function levelOf(count: number) {
   if (count === 0) return 0;
   if (count < 3) return 1;
   if (count < 6) return 2;
@@ -37,12 +39,7 @@ const cellGap = "gap-[2px] sm:gap-[3px]";
 export function ActivityHeatmap({ days }: Props) {
   const counts = new Map(days.map((entry) => [entry.day, entry.count]));
 
-  const now = new Date();
-  const today = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  );
+  const today = currentDay(days);
   // Grid rows are weekdays, so the window ends on the current week's Saturday.
   const end = today + (6 - new Date(today).getUTCDay()) * DAY_MS;
   const start = end - (WEEKS * DAYS - 1) * DAY_MS;
@@ -66,7 +63,11 @@ export function ActivityHeatmap({ days }: Props) {
     .filter((entry, index, all) => index > 0 || all[1].week - entry.week >= 3);
 
   return (
-    <div className="w-full">
+    <div
+      role="img"
+      aria-label={`Heatmap of the past year: contributions on ${plural(cells.filter((cell) => cell.count > 0).length, "day")}`}
+      className="w-full"
+    >
       <div className="grid grid-cols-[auto_1fr] gap-x-2">
         <span />
         <div className={`mb-2 grid ${columns} text-[10px] leading-none text-brand-400 sm:text-xs`}>
@@ -96,7 +97,7 @@ export function ActivityHeatmap({ days }: Props) {
               title={
                 cell.future
                   ? undefined
-                  : `${cell.count} ${cell.count === 1 ? "event" : "events"} on ${dayFormat.format(cell.date)}`
+                  : `${plural(cell.count, "contribution")} on ${dayFormat.format(cell.date)}`
               }
               className={`aspect-square rounded-[2px] sm:rounded-[3px] ${cell.future ? "" : inkCell[levelOf(cell.count)]}`}
             />

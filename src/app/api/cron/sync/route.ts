@@ -3,13 +3,13 @@ import { timingSafeEqual } from "node:crypto";
 import { listGitHubSyncTargets } from "@/db/queries/cron";
 import { env } from "@/lib/env";
 import { getGitHubClientForUser } from "@/lib/github/client";
+import { describeError } from "@/lib/github/errors";
 import { syncGitHubUser } from "@/lib/sync";
 
 // One run syncs everyone in a row, so it gets the longest window Vercel allows.
 export const maxDuration = 300;
 
-/** Stop starting new syncs after this, leaving room for one more to finish under maxDuration. */
-// A sync started at the budget edge can take up to 60s (the manual sync limit), so stop
+// Stop starting new syncs after this, leaving room for one more to finish under maxDuration. A sync started at the budget edge can take up to 60s (the manual sync limit), so stop
 // starting new ones early enough that the last one finishes before maxDuration (300s).
 const TIME_BUDGET_MS = 230_000;
 /** Anyone synced this recently (by hand or by the last run) is left alone. */
@@ -47,11 +47,13 @@ export async function GET(request: Request) {
     }
 
     try {
-      const octokit = await getGitHubClientForUser(target.userId, target.accountId);
-      await syncGitHubUser(target.userId, octokit);
-      counts.synced++;
+      const result = await syncGitHubUser(target.userId, () =>
+        getGitHubClientForUser(target.userId, target.accountId),
+      );
+      if (result) counts.synced++;
+      else counts.skipped++;
     } catch (error) {
-      console.error(`Cron sync failed for user ${target.userId}`, error);
+      console.error(`Cron sync failed for user ${target.userId}:`, describeError(error));
       counts.failed++;
     }
   }

@@ -87,13 +87,13 @@ export default async function WrappedPage() {
   const [firstRepo, ...otherRepos] = wrapped.topRepos;
   const { commits, prs, reviews, issues } = wrapped.mix;
   const recentFacts: WrappedFact[] = [
-    ...(firstRepo ? [{ icon: FiFolder, label: "Top repo", value: firstRepo.name }] : []),
+    ...(firstRepo ? [{ icon: FiFolder, label: "Top repo", value: firstRepo.label }] : []),
     ...(otherRepos.length > 0
       ? [
           {
             icon: FiFolderPlus,
             label: "Also in",
-            value: otherRepos.map((repo) => repo.name).join(" and "),
+            value: otherRepos.map((repo) => repo.label).join(" and "),
           },
         ]
       : []),

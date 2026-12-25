@@ -1,7 +1,6 @@
 import { and, eq, gte } from "drizzle-orm";
 
 import { db } from "@/db";
-import { INSIGHTS_DAYS } from "@/db/queries/activity";
 import {
   activityEvents,
   contributionDays,
@@ -9,6 +8,9 @@ import {
   projects,
   type ActivityType,
 } from "@/db/schema/app";
+import { currentDay, INSIGHTS_DAYS } from "@/lib/contribution-stats";
+import { plural } from "@/lib/format";
+import { countRepos } from "@/lib/insights";
 
 const DAY_MS = 86_400_000;
 const monthNames = [
@@ -26,31 +28,33 @@ const typeGroups: Record<ActivityType, "commits" | "prs" | "reviews" | "issues">
   issue_closed: "issues",
 };
 
-export type YearWrapped = Awaited<ReturnType<typeof getYearWrapped>>;
-
 /**
- * Everything the Wrapped page and its share image show for the current UTC year.
+ * Everything the Wrapped page and its share image show for the current year (it rolls over at UTC midnight).
  * Year facts come from the contribution calendar (Jan 1 to today). Repos and the
  * type mix come from the events table, which only reaches back 90 days.
  */
 export async function getYearWrapped(userId: string) {
   const now = new Date();
   const year = now.getUTCFullYear();
-  const today = now.toISOString().slice(0, 10);
 
-  const [integration] = await db
+  const integrationQuery = db
     .select({ lastSyncedAt: integrations.lastSyncedAt })
     .from(integrations)
     .where(and(eq(integrations.userId, userId), eq(integrations.source, "github")))
     .limit(1);
 
-  const days = await db
+  const daysQuery = db
     .select({ day: contributionDays.day, count: contributionDays.count })
     .from(contributionDays)
     .where(and(eq(contributionDays.userId, userId), gte(contributionDays.day, `${year}-01-01`)));
 
-  const events = await db
-    .select({ type: activityEvents.type, project: projects.name })
+  const eventsQuery = db
+    .select({
+      type: activityEvents.type,
+      project: projects.name,
+      projectFullName: projects.fullName,
+      projectId: projects.id,
+    })
     .from(activityEvents)
     .innerJoin(projects, eq(activityEvents.projectId, projects.id))
     .where(
@@ -64,6 +68,16 @@ export async function getYearWrapped(userId: string) {
       ),
     );
 
+  const [[integration], days, events] = await Promise.all([
+    integrationQuery,
+    daysQuery,
+    eventsQuery,
+  ]);
+
+  // Someone ahead of UTC can already be on the next day, but never past this year's page.
+  const todayMs = Math.min(currentDay(days, now), Date.UTC(year, 11, 31));
+  const today = new Date(todayMs).toISOString().slice(0, 10);
+
   const counts = new Map(days.filter((row) => row.day <= today).map((row) => [row.day, row.count]));
 
   let total = 0;
@@ -75,7 +89,7 @@ export async function getYearWrapped(userId: string) {
   const weekdays = Array.from({ length: 7 }, () => 0);
 
   // Walk every day of the year so far: gaps break the streak even when they have no row.
-  const daysSoFar = Math.floor((Date.parse(today) - Date.UTC(year, 0, 1)) / DAY_MS) + 1;
+  const daysSoFar = Math.floor((todayMs - Date.UTC(year, 0, 1)) / DAY_MS) + 1;
   for (let offset = 0; offset < daysSoFar; offset++) {
     const date = new Date(Date.UTC(year, 0, 1) + offset * DAY_MS);
     const count = counts.get(date.toISOString().slice(0, 10)) ?? 0;
@@ -93,16 +107,9 @@ export async function getYearWrapped(userId: string) {
   const busiestMonth = total > 0 ? monthNames[months.indexOf(Math.max(...months))] : null;
   const busiestWeekday = total > 0 ? weekdayNames[weekdays.indexOf(Math.max(...weekdays))] : null;
 
-  const repoCounts = new Map<string, number>();
   const mix = { commits: 0, prs: 0, reviews: 0, issues: 0 };
-  for (const event of events) {
-    repoCounts.set(event.project, (repoCounts.get(event.project) ?? 0) + 1);
-    mix[typeGroups[event.type]]++;
-  }
-  const topRepos = [...repoCounts]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 3);
+  for (const event of events) mix[typeGroups[event.type]]++;
+  const topRepos = countRepos(events).slice(0, 3);
 
   const facts = {
     total,
@@ -112,10 +119,10 @@ export async function getYearWrapped(userId: string) {
     busiestMonth,
     busiestWeekday,
     topDay,
+    currentMonth: new Date(todayMs).getUTCMonth(),
     months: months.map((count, index) => ({ month: monthNames[index].slice(0, 3), count })),
     topRepos,
     mix,
-    recentTotal: events.length,
   };
 
   return {
@@ -124,10 +131,6 @@ export async function getYearWrapped(userId: string) {
     ...facts,
     roast: roastFor(facts),
   };
-}
-
-function plural(count: number, word: string) {
-  return `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
 }
 
 /** One playful line from whatever stands out most. Teasing, never mean. */

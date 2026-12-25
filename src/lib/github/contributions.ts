@@ -11,9 +11,9 @@ export type ContributionDay = { day: string; count: number };
  * so it works with the default read:user scope.
  */
 const CALENDAR_QUERY = `
-  query {
+  query ($to: DateTime!) {
     viewer {
-      contributionsCollection {
+      contributionsCollection(to: $to) {
         contributionCalendar {
           weeks {
             contributionDays {
@@ -47,11 +47,20 @@ const calendarResponse = z.object({
   }),
 });
 
-/** Fetch the signed-in user's contribution calendar for the last year. */
+/** The furthest any timezone runs ahead of UTC. */
+const MAX_UTC_OFFSET_MS = 14 * 60 * 60 * 1000;
+
+/**
+ * Fetch the signed-in user's contribution calendar for the last year. Commits are
+ * dated in the author's own timezone, so it asks past UTC now: a morning commit in
+ * Manila already belongs to a day UTC hasn't reached.
+ */
 export async function fetchContributionCalendar(
   octokit: Octokit,
 ): Promise<ContributionDay[]> {
-  const response = calendarResponse.parse(await octokit.graphql(CALENDAR_QUERY));
+  const response = calendarResponse.parse(await octokit.graphql(CALENDAR_QUERY, {
+      to: new Date(Date.now() + MAX_UTC_OFFSET_MS).toISOString(),
+    }));
 
   return response.viewer.contributionsCollection.contributionCalendar.weeks.flatMap(
     (week) =>

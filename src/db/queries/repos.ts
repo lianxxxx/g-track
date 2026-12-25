@@ -1,8 +1,8 @@
 import { and, desc, eq, gte } from "drizzle-orm";
 
 import { db } from "@/db";
-import { INSIGHTS_DAYS } from "@/db/queries/activity";
 import { activityEvents, projects } from "@/db/schema/app";
+import { INSIGHTS_DAYS } from "@/lib/contribution-stats";
 
 /** One of the user's repos, or null when it doesn't exist or belongs to someone else. */
 export async function getRepoForUser(userId: string, projectId: string) {
@@ -24,6 +24,8 @@ export async function getRepoEvents(userId: string, projectId: string) {
       url: activityEvents.url,
       occurredAt: activityEvents.occurredAt,
       project: projects.name,
+      projectFullName: projects.fullName,
+      projectId: projects.id,
     })
     .from(activityEvents)
     .innerJoin(projects, eq(activityEvents.projectId, projects.id))

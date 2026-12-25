@@ -8,22 +8,32 @@ type Props = {
   label?: string;
 };
 
+/** What to tell the user for each status /api/sync can answer with. */
+const messages: Record<number, string> = {
+  401: "You got signed out. Sign in and try again.",
+  403: "GitHub needs you to sign in again. Sign out, then back in.",
+  429: "A sync just ran or is still going. Try again in a minute.",
+  504: "That took too long. Try again in a moment.",
+};
+const syncFailed = "The sync didn't finish. Try again in a moment.";
+const offline = "Couldn't reach g-track. Check your connection and try again.";
+
 /** Runs a GitHub sync, then refreshes the server-rendered board. */
 export function SyncButton({ label = "Sync now" }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   async function sync() {
     setPending(true);
-    setFailed(false);
+    setMessage(null);
 
     try {
       const response = await fetch("/api/sync", { method: "POST" });
-      if (!response.ok) throw new Error("Sync failed");
-      router.refresh();
+      if (response.ok) router.refresh();
+      else setMessage(messages[response.status] ?? syncFailed);
     } catch {
-      setFailed(true);
+      setMessage(offline);
     } finally {
       setPending(false);
     }
@@ -44,9 +54,9 @@ export function SyncButton({ label = "Sync now" }: Props) {
         />
         {pending ? "Syncing" : label}
       </button>
-      {failed && (
-        <p role="alert" className="text-sm text-state-error">
-          Couldn&apos;t reach GitHub. Try again in a moment.
+      {message && (
+        <p role="alert" className="max-w-56 text-center text-sm text-state-error">
+          {message}
         </p>
       )}
     </div>
