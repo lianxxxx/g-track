@@ -24,10 +24,9 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Neon PostgreSQL · Drizzle
 | Components | `src/components/` | Presentational UI and hand-built SVG charts (heatmap, stat charts). No data access. |
 | Auth | `src/lib/auth*` | Better Auth config, GitHub OAuth provider, session helpers, access to the stored GitHub token. |
 | GitHub integration | `src/lib/github*` | Octokit client, fetching activity, mapping GitHub payloads → `activity_events`. The only place that knows GitHub API shapes. |
-| Sync | `src/lib/sync.ts`, `src/app/api/sync`, `src/app/api/cron/sync` | `syncGitHubUser` orchestrates fetch → normalize → store: the contribution calendar into `contribution_days`, events into `activity_events` (pruning rebased commit copies), then updates sync state. Called by the Sync button (`POST /api/sync`, session token) and a daily Vercel Cron (`GET /api/cron/sync`, `CRON_SECRET`, token looked up by user id through Better Auth). |
+| Sync | `src/lib/sync.ts`, `src/app/api/sync`, `src/app/api/cron/sync` | `syncGitHubUser` orchestrates fetch → normalize → store: the contribution calendar into `contribution_days`, events into `activity_events` (pruning rebased commit copies), then updates sync state. `claimSync` lets one sync per user run at a time, with a one minute cooldown after it. Called by the Sync button (`POST /api/sync`, session token) and a daily Vercel Cron (`GET /api/cron/sync`, `CRON_SECRET`, token looked up by user id through Better Auth). |
 | Database | `src/db/` | Drizzle schema, migrations, query functions. The only layer that touches the database. |
 | Validation | Zod at boundaries | Route bodies, env vars, any untrusted input. GitHub responses use Octokit's types, not re-validation. |
-| Types | `src/types/` | Shared TypeScript types not derived from schema. |
 
 ## Data flow
 
@@ -55,7 +54,7 @@ Dashboard (src/app + src/components)
 
 ## Data model
 
-- **users / auth tables**: owned by Better Auth (user, session, account incl. GitHub token, verification).
+- **users / auth tables**: owned by Better Auth (user, session, account incl. GitHub token, verification). GitHub tokens are encrypted in production with `BETTER_AUTH_SECRET`. Every other table cascades from `user`, so deleting the account in Settings removes everything.
 - **projects**: the unit activity is attributed to (a GitHub repository for now), linked to a user.
 - **activity_events**: the normalized event model and the core of the system. One row per activity: `user_id`, `project_id`, `source` (`github` today), `type` (commit, pr_opened, pr_merged, issue, review, …), `occurred_at`, `external_id` (for dedup), plus minimal metadata. Every source, current and future, feeds this table; the dashboard reads its recent activity list from it.
 - **contribution_days**: per-user daily counts from GitHub's contribution calendar, the numbers behind the graph on a GitHub profile. A full year, and private contributions are included as counts when the user has "Include private contributions on my profile" on. Powers the heatmap and the dashboard stats (total, streak, busiest day).

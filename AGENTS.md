@@ -26,7 +26,7 @@ Planned later (do not build ahead of time): Node.js TypeScript CLI, Claude Code 
 - `src/components/`: React components
 - `src/lib/`: shared utilities, API clients, auth config
 - `src/db/`: Drizzle schema, migrations, queries
-- `src/types/`: shared TypeScript types
+- `tests/`: unit tests for the stats, insights, and GitHub mapping (Node's own test runner)
 
 ## Rules
 
@@ -42,7 +42,7 @@ Planned later (do not build ahead of time): Node.js TypeScript CLI, Claude Code 
 
 - Run `npm run lint` after meaningful code changes.
 - Run `npm run build` before considering larger or structural changes complete.
-- Run the relevant tests once the project has a test suite.
+- Run `npm test` after changing anything in `src/lib/`.
 - Do not run unnecessary expensive checks for documentation-only or trivial non-code changes.
 
 <!-- BEGIN:nextjs-agent-upgrade -->

@@ -65,12 +65,11 @@ One-off, in this order. The production domain is only known after the Vercel pro
 
 ## Auto-sync
 
-`vercel.json` schedules one daily cron, `0 18 * * *` (UTC, so 2am Manila), that calls `GET /api/cron/sync`. It only runs on the production deployment. The route syncs every user with a GitHub integration one by one, skips anyone synced in the last 12 hours, and stops starting new syncs after about 250 seconds (`maxDuration` is 300). One user failing does not stop the rest; the failure is saved on their integration row like a manual sync. The response is `{ synced, skipped, failed }`.
+`vercel.json` schedules one daily cron, `0 18 * * *` (UTC, so 2am Manila), that calls `GET /api/cron/sync`. It only runs on the production deployment. The route syncs every user with a GitHub integration one by one, skips anyone synced in the last 12 hours, and stops starting new syncs after 230 seconds (`maxDuration` is 300). One user failing does not stop the rest; the failure is saved on their integration row like a manual sync. The response is `{ synced, skipped, failed }`.
 
 To run it by hand: `curl -H "Authorization: Bearer <CRON_SECRET>" https://<prod-domain>/api/cron/sync`. Vercel > Settings > Cron Jobs shows past runs and their logs.
 
 ## Not set up (on purpose)
 
-- Custom domain: add in Vercel > Settings > Domains when there is one, then update `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, and the OAuth callback.
 - Vercel Analytics / Speed Insights: extra dependency, not needed yet.
 - Neon's Vercel integration (a DB branch per preview): overkill for a solo project right now.

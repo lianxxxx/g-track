@@ -48,6 +48,14 @@ Icon on its own line, then a medium-weight title, then one muted line under it. 
 </div>
 ```
 
+## Pattern for label and value pairs
+
+For a longer list of short answers (Wrapped), use the bordered rows from `WrappedFacts` in `src/components/wrapped-parts.tsx`: icon and label on the left, the value on the right. This is the one place where every item gets its own border.
+
+## Bars
+
+Outlined and hatched (`inkHatch`), with solid ink for the peak or a finished goal. See `BarList` and `MonthChart`.
+
 ## Copy
 
 Plain and human. No em dashes. Keep the playful voice ("main character", "larping") but no AI-sounding words.

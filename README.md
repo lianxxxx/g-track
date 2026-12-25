@@ -6,7 +6,7 @@ Sign-in is handled through GitHub OAuth. Each user's dashboard is private; only 
 
 ## Status
 
-Live at [g-trackph.vercel.app](https://g-trackph.vercel.app). Sign in with GitHub, hit Sync, and the dashboard shows:
+Live at [g-track.leyanne.com](https://g-track.leyanne.com). Sign in with GitHub, hit Sync, and the dashboard shows:
 
 - a full-year contribution heatmap (from GitHub's contribution calendar, private contributions included when your profile allows it)
 - total contributions, current streak, and busiest day
@@ -29,7 +29,7 @@ Live at [g-trackph.vercel.app](https://g-trackph.vercel.app). Sign in with GitHu
 | `src/components/` | Presentational UI and charts |
 | `src/lib/` | Shared utilities, auth config, GitHub client |
 | `src/db/` | Drizzle schema, migrations, and queries |
-| `src/types/` | Shared TypeScript types |
+| `tests/` | Unit tests (Node's own test runner) |
 | `docs/` | Architecture, workflow, and SEO documentation |
 
 ## Getting started
@@ -47,6 +47,8 @@ Other useful commands:
 
 ```bash
 npm run lint     # run ESLint
+npm run typecheck # check types
+npm test         # unit tests
 npm run build    # production build
 ```
 
