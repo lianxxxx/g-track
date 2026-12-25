@@ -122,7 +122,8 @@ export function DashboardSidebar({ name, email, image, hasBoard }: Props) {
       const line = window.innerHeight * 0.4;
       const reached = sections.filter(({ id }) => {
         const element = document.getElementById(id);
-        return element !== null && element.getBoundingClientRect().top <= line;
+        // A section still streaming in is hidden and measures 0, which would count as reached.
+        return element?.checkVisibility() && element.getBoundingClientRect().top <= line;
       });
       setActiveId((reached.at(-1) ?? sections[0]).id);
     };
