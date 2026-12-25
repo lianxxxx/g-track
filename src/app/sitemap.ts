@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: site.url, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
     { url: `${site.url}/wrapped`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${site.url}/badge`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
+    { url: `${site.url}/privacy`, lastModified: new Date("2026-12-25"), changeFrequency: "yearly", priority: 0.3 },
     ...profiles.map((profile) => ({
       url: `${site.url}/u/${encodeURIComponent(profile.githubLogin)}`,
       lastModified: profile.updatedAt,

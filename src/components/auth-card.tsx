@@ -76,7 +76,13 @@ export function AuthCard({ githubFailed, callbackURL }: Props) {
         </p>
 
         <p className="mt-3 text-xs leading-5 text-brand-300">
-          We only read your activity, never your code.
+          We only read your activity, never your code.{" "}
+          <Link
+            href="/privacy"
+            className="rounded-sm text-brand-100 underline underline-offset-4 transition-colors hover:text-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+          >
+            What we save
+          </Link>
         </p>
       </div>
 

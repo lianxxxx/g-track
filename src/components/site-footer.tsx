@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 const pageLinks = [
   { href: "/wrapped", label: "GitHub Wrapped" },
   { href: "/badge", label: "README badge" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 /** Sign-off: no border, no button (the CTA section above is the closing call to action).

@@ -45,6 +45,11 @@ export async function getProfile(userId: string) {
   return row ?? null;
 }
 
+/** Delete a user and, through the cascades, everything stored about them. One query, so it can't stop halfway. */
+export async function deleteUser(userId: string) {
+  await db.delete(user).where(eq(user.id, userId));
+}
+
 /** Update the user's own settings. Only touches the fields given. */
 export async function updateProfileSettings(
   userId: string,

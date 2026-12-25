@@ -9,6 +9,7 @@ Sign-in is via GitHub OAuth. Each user's dashboard is private. Users can opt in 
 - [Home](https://g-track.leyanne.com/): what g-track is, features, and FAQ
 - [GitHub Wrapped](https://g-track.leyanne.com/wrapped): what a GitHub Wrapped shows, an example, and FAQ
 - [README badge](https://g-track.leyanne.com/badge): a GitHub stats badge for your README, how to add it, and FAQ
+- [Privacy](https://g-track.leyanne.com/privacy): what is saved, who can see it, and how to delete it
 - Public profiles at /u/<login>: opted-in users' GitHub stats and heatmap
 
 ## Features
