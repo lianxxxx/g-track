@@ -1,4 +1,5 @@
 import { inkCell } from "@/components/stat-charts";
+import { Buddy } from "@/components/wrapped-art";
 
 const WEEKS = 53;
 const DAYS = 7;
@@ -65,17 +66,29 @@ const mobileStart = WEEKS - MOBILE_WEEKS;
 
 const columns = "grid-cols-[repeat(26,minmax(0,1fr))] sm:grid-cols-[repeat(53,minmax(0,1fr))]";
 const cellGap = "gap-[3px] md:gap-1";
-/** Decorative hero graph: a year of activity with a shape to it, no axis labels. */
+
+/** The character from the Wrapped cards at the size of one square, for the landing page. */
+export function SquareFace({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 26 26" aria-hidden className={className}>
+      <Buddy x={0} y={0} size={26} mood="happy" ink="var(--brand-50)" paper="var(--page)" />
+    </svg>
+  );
+}
+
+/** Decorative hero graph: a year of activity with a shape to it, no axis labels. The last busy day has a face. */
 export function ContributionGraph() {
   return (
     <div aria-hidden className={`grid w-full grid-flow-col grid-rows-7 ${columns} ${cellGap}`}>
       {levels.map((level, index) => (
         <span
           key={index}
-          className={`aspect-square rounded-[3px] ${level < 0 ? "" : inkCell[level]} ${
+          className={`relative aspect-square rounded-[3px] ${level < 0 ? "" : inkCell[level]} ${
             index < mobileStart * DAYS ? "hidden sm:block" : ""
           }`}
-        />
+        >
+          {index === lastDay && <SquareFace className="absolute inset-0 h-full w-full" />}
+        </span>
       ))}
     </div>
   );

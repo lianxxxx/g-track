@@ -28,7 +28,7 @@ export function CtaSection() {
         >
           Go be the main <span className="italic">character.</span>
         </h2>
-        <p className="mt-3 max-w-md text-pretty text-lg leading-8 text-brand-300">
+        <p className="mt-3 text-balance text-lg leading-8 text-brand-300 sm:whitespace-nowrap">
           You already did the hard part. g-track just makes it look iconic.
         </p>
 
