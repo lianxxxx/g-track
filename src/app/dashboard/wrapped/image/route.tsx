@@ -5,12 +5,11 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 
 import { posterSize, wrappedPoster } from "@/components/wrapped-poster";
+import { getProfile } from "@/db/queries/profile";
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
 import { jpegToPdf } from "@/lib/pdf";
-import { savedWrapped } from "@/lib/wrapped-saved";
-
-const sora = readFile(join(process.cwd(), "src/app/fonts/Sora-SemiBold.ttf"));
+import { savedName, savedWrapped } from "@/lib/wrapped-saved";
 
 /** The Wrapped of `?year=` as a file to save: a 1080x1920 JPEG, or the same as a PDF with `?format=pdf`. */
 export async function GET(request: Request) {
@@ -21,13 +20,17 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const wrapped = await getYearWrapped(session.user.id, searchParams.get("year") ?? undefined);
-  if (!wrapped) {
+  if (!wrapped || wrapped.total === 0) {
     return Response.json({ error: "Nothing for that year" }, { status: 404 });
   }
 
+  const [profile, sora] = await Promise.all([
+    getProfile(session.user.id),
+    readFile(join(process.cwd(), "src/app/fonts/Sora-SemiBold.ttf")),
+  ]);
   const poster = new ImageResponse(
-    wrappedPoster(session.user.name.trim() || "Someone", savedWrapped(wrapped)),
-    { ...posterSize, fonts: [{ name: "Sora", data: await sora, weight: 600, style: "normal" }] },
+    wrappedPoster(savedName(session.user.name, profile?.githubLogin), savedWrapped(wrapped)),
+    { ...posterSize, fonts: [{ name: "Sora", data: sora, weight: 600, style: "normal" }] },
   );
   // next/og only draws PNG. Full color resolution, since hatching turns muddy without it.
   const jpeg = await sharp(await poster.arrayBuffer())

@@ -11,6 +11,10 @@ const muted = "#9db0a5";
 const INNER = posterSize.width - 2 * 80;
 const CHART = 330;
 
+/** From 10,000 up a full number is wider than its column. */
+const monthCount = (count: number) =>
+  count.toLocaleString("en-US", count < 10_000 ? {} : { notation: "compact", maximumFractionDigits: 0 });
+
 /**
  * The saved Wrapped: a tall poster for stories. Drawn by next/og, so only inline styles, and every
  * box with more than one child is a flex box. Called as a function, not used as a component.
@@ -18,6 +22,7 @@ const CHART = 330;
 export function wrappedPoster(name: string, { year, roast, facts, months, firstMonth, currentMonth }: SavedWrapped) {
   const peak = Math.max(1, ...months.map(({ count }) => count));
   const step = INNER / 12;
+  const isCovered = (index: number) => index >= firstMonth && index <= currentMonth;
 
   return (
     <div
@@ -93,13 +98,13 @@ export function wrappedPoster(name: string, { year, roast, facts, months, firstM
                 fill={count === peak ? ink : "url(#bar)"}
                 stroke={ink}
                 strokeWidth={2.5}
-                opacity={index < firstMonth || index > currentMonth ? 0.35 : 1}
+                opacity={isCovered(index) ? 1 : 0.35}
               />
             );
           })}
         </svg>
         <div style={{ display: "flex", marginTop: 14 }}>
-          {months.map(({ month, count }) => (
+          {months.map(({ month, count }, index) => (
             <div
               key={month}
               style={{
@@ -112,7 +117,7 @@ export function wrappedPoster(name: string, { year, roast, facts, months, firstM
               }}
             >
               <div>{month}</div>
-              <div style={{ marginTop: 4 }}>{count.toLocaleString("en-US")}</div>
+              <div style={{ marginTop: 4 }}>{isCovered(index) ? monthCount(count) : ""}</div>
             </div>
           ))}
         </div>

@@ -17,11 +17,21 @@ export function savedWrapped(wrapped: Wrapped) {
     currentMonth,
     facts: [
       `${plural(wrapped.total, "contribution")} ${coverage(wrapped)}`,
-      `${plural(wrapped.longestStreak, "day")} in a row, at best`,
+      wrapped.longestStreak > 1 ? `${plural(wrapped.longestStreak, "day")} in a row, at best` : null,
       topDay ? `${topDay.count.toLocaleString("en-US")} on ${formatDay(topDay.day)} alone` : null,
-      busiestWeekday ? `Mostly on ${busiestWeekday}s` : null,
+      busiestWeekday ? `Busiest on ${busiestWeekday}s` : null,
     ].filter((fact) => fact !== null),
   };
+}
+
+/**
+ * The name to print. The poster's font only has basic Latin letters, and next/og asks Google Fonts
+ * or an emoji CDN for anything else, which would send the name out and break the save when they
+ * are down. So any other name becomes the GitHub login, which is always plain letters.
+ */
+export function savedName(name: string, login = "") {
+  const trimmed = name.trim();
+  return /^[\x20-\x7e\xa0-\xff]+$/.test(trimmed) ? trimmed : login;
 }
 
 export type SavedWrapped = ReturnType<typeof savedWrapped>;
