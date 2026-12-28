@@ -37,6 +37,8 @@ export function WrappedFacts({
 
 type MonthChartProps = {
   months: readonly { month: string; count: number }[];
+  /** Index of the first month with data: earlier ones are dimmed. */
+  firstMonth?: number;
   /** Index of the current month: later ones are dimmed. */
   currentMonth?: number;
   /** Sizing for the chart. It needs a height, since bars are a share of it. */
@@ -44,7 +46,7 @@ type MonthChartProps = {
 };
 
 /** Hatched bar per month, the busiest one in solid ink. */
-export function MonthChart({ months, currentMonth = 11, className }: MonthChartProps) {
+export function MonthChart({ months, firstMonth = 0, currentMonth = 11, className }: MonthChartProps) {
   const peak = Math.max(1, ...months.map(({ count }) => count));
 
   return (
@@ -55,7 +57,7 @@ export function MonthChart({ months, currentMonth = 11, className }: MonthChartP
           <li
             key={month}
             className={`relative flex h-full min-w-0 flex-1 flex-col items-center justify-end ${
-              index > currentMonth ? "opacity-40" : ""
+              index < firstMonth || index > currentMonth ? "opacity-40" : ""
             }`}
           >
             {/* Phones only have room for the peak's number. The rest stay readable to screen readers. */}

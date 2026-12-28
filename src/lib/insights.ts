@@ -1,7 +1,7 @@
 import { activityType, type ActivityType } from "@/db/schema/app";
 import { plural } from "@/lib/format";
 
-type RepoEvent = { project: string; projectFullName: string; projectId: string };
+export type RepoEvent = { project: string; projectFullName: string; projectId: string };
 type WindowEvent = RepoEvent & { type: ActivityType; occurredAt: Date };
 
 export type PeriodKey = "day" | "week" | "quarter";
