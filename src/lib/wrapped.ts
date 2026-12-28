@@ -25,6 +25,13 @@ type Day = { day: string; count: number };
 
 const toDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
+/** Index of the highest value, or -1 when it's zero or tied: a tie has no winner. */
+function winner(values: number[]) {
+  const top = Math.max(...values);
+  const index = values.indexOf(top);
+  return top > 0 && index === values.lastIndexOf(top) ? index : -1;
+}
+
 /** Years with at least one contribution, newest first. */
 export function wrappedYears(days: Day[]) {
   const years = new Set(days.filter(({ count }) => count > 0).map(({ day }) => Number(day.slice(0, 4))));
@@ -112,6 +119,12 @@ export function summarizeYear({
     if (count > 0 && (!topDay || count > topDay.count)) topDay = { day, count };
   }
 
+  // One entry per calendar day of the whole year, null for the days not covered.
+  const daily = Array.from({ length: (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / DAY_MS }, (_, index) => {
+    const day = toDay(Date.UTC(year, 0, 1) + index * DAY_MS);
+    return day < since || day > toDay(lastMs) ? null : (counts.get(day) ?? 0);
+  });
+
   const mix = { commits: 0, prs: 0, reviews: 0, issues: 0 };
   for (const event of events) mix[typeGroups[event.type]]++;
 
@@ -125,9 +138,12 @@ export function summarizeYear({
     activeDays,
     daysSoFar,
     longestStreak,
-    busiestMonth: total > 0 ? monthNames[months.indexOf(Math.max(...months))] : null,
-    busiestWeekday: total > 0 ? weekdayNames[weekdays.indexOf(Math.max(...weekdays))] : null,
+    busiestMonth: monthNames[winner(months)] ?? null,
+    /** Contributions per weekday, Sunday first. */
+    weekdays,
+    busiestWeekday: weekdayNames[winner(weekdays)] ?? null,
     topDay,
+    daily,
     currentMonth: new Date(lastMs).getUTCMonth(),
     months: months.map((count, index) => ({ month: monthNames[index].slice(0, 3), count })),
     topRepos: countRepos(events).slice(0, 3),
@@ -136,6 +152,9 @@ export function summarizeYear({
 
   return { ...facts, roast: roastFor(facts) };
 }
+
+/** Everything known about one year. */
+export type Wrapped = ReturnType<typeof summarizeYear>;
 
 /** One playful line from whatever stands out most. Teasing, never mean. */
 function roastFor(facts: {
