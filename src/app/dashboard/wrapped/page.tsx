@@ -14,6 +14,7 @@ import { PeriodMenu } from "@/components/period-menu";
 import { SyncButton } from "@/components/sync-button";
 import { WrappedCards } from "@/components/wrapped-cards";
 import { MonthChart, type WrappedFact, WrappedFacts } from "@/components/wrapped-parts";
+import { getProfile } from "@/db/queries/profile";
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
 
@@ -26,7 +27,11 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
   if (!session) redirect("/login?next=wrapped");
 
   const { user } = session;
-  const wrapped = await getYearWrapped(user.id, (await searchParams).year);
+  const { year: requestedYear } = await searchParams;
+  const [wrapped, profile] = await Promise.all([
+    getYearWrapped(user.id, requestedYear),
+    getProfile(user.id),
+  ]);
   if (!wrapped) notFound();
   const { year, isOver } = wrapped;
 
@@ -107,7 +112,7 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
       ) : (
         <>
           <div className="mt-8">
-            <WrappedCards wrapped={wrapped} />
+            <WrappedCards wrapped={wrapped} login={profile?.githubLogin} />
           </div>
 
           <section aria-labelledby="months-heading" className="mt-14">

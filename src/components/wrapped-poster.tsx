@@ -19,7 +19,10 @@ const monthCount = (count: number) =>
  * The saved Wrapped: a tall poster for stories. Drawn by next/og, so only inline styles, and every
  * box with more than one child is a flex box. Called as a function, not used as a component.
  */
-export function wrappedPoster(name: string, { year, roast, facts, months, firstMonth, currentMonth }: SavedWrapped) {
+export function wrappedPoster(
+  { name, login }: { name: string; login?: string },
+  { year, roast, facts, months, firstMonth, currentMonth }: SavedWrapped,
+) {
   const peak = Math.max(1, ...months.map(({ count }) => count));
   const step = INNER / 12;
   const isCovered = (index: number) => index >= firstMonth && index <= currentMonth;
@@ -39,8 +42,10 @@ export function wrappedPoster(name: string, { year, roast, facts, months, firstM
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ fontSize: 34, color: muted, maxWidth: INNER, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {name}
+        <div style={{ display: "flex", gap: 16, fontSize: 34, maxWidth: INNER, whiteSpace: "nowrap" }}>
+          {/* A long name is cut short, the username never is. */}
+          {login && <div style={{ flexShrink: 0 }}>{`@${login}`}</div>}
+          {name && <div style={{ color: muted, overflow: "hidden", textOverflow: "ellipsis" }}>{name}</div>}
         </div>
         <div style={{ fontSize: 92, letterSpacing: -3, marginTop: 6 }}>{`${year} on GitHub`}</div>
       </div>

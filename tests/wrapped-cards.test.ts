@@ -122,3 +122,9 @@ test("a very long repo name is shortened, not the sentence", () => {
   assert.ok(say.length <= 58);
   assert.match(say, /… is basically home$/);
 });
+
+test("the last card is signed with the GitHub username when there is one", () => {
+  const wrapped = year({ "2026-06-02": 1 });
+  assert.equal(wrappedCards(wrapped, "sam-dev").at(-1)?.sub, "@sam-dev's 2026 on GitHub");
+  assert.equal(wrappedCards(wrapped).at(-1)?.sub, "Your 2026 on GitHub");
+});

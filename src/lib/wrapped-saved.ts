@@ -27,11 +27,11 @@ export function savedWrapped(wrapped: Wrapped) {
 /**
  * The name to print. The poster's font only has basic Latin letters, and next/og asks Google Fonts
  * or an emoji CDN for anything else, which would send the name out and break the save when they
- * are down. So any other name becomes the GitHub login, which is always plain letters.
+ * are down. So any other name is left out. The username next to it is always plain letters.
  */
-export function savedName(name: string, login = "") {
+export function savedName(name: string) {
   const trimmed = name.trim();
-  return /^[\x20-\x7e\xa0-\xff]+$/.test(trimmed) ? trimmed : login;
+  return /^[\x20-\x7e\xa0-\xff]+$/.test(trimmed) ? trimmed : "";
 }
 
 export type SavedWrapped = ReturnType<typeof savedWrapped>;

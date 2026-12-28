@@ -29,7 +29,10 @@ export async function GET(request: Request) {
     readFile(join(process.cwd(), "src/app/fonts/Sora-SemiBold.ttf")),
   ]);
   const poster = new ImageResponse(
-    wrappedPoster(savedName(session.user.name, profile?.githubLogin), savedWrapped(wrapped)),
+    wrappedPoster(
+      { name: savedName(session.user.name), login: profile?.githubLogin },
+      savedWrapped(wrapped),
+    ),
     { ...posterSize, fonts: [{ name: "Sora", data: sora, weight: 600, style: "normal" }] },
   );
   // next/og only draws PNG. Full color resolution, since hatching turns muddy without it.

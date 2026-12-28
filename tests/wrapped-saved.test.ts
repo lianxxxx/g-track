@@ -55,17 +55,16 @@ test("saved files never contain a repo name, whichever roast they get", () => {
   for (const year of years) {
     assert.ok(year.topRepos.length > 0);
     const saved = savedWrapped(year);
-    const output = (JSON.stringify(saved) + renderToStaticMarkup(wrappedPoster("Sam", saved))).toLowerCase();
+    const output = (JSON.stringify(saved) + renderToStaticMarkup(wrappedPoster({ name: "Sam", login: "sam-dev" }, saved))).toLowerCase();
     for (const name of ["secret-client-app", "hidden-side-project", "payroll", "acme-corp", "other-org"]) {
       assert.ok(!output.includes(name), `${name} is in the saved file with "${year.roast}"`);
     }
   }
 });
 
-test("a name the font can't draw is replaced, never sent out for another font", () => {
-  assert.equal(savedName(" Zoë Peña ", "zoe"), "Zoë Peña");
-  for (const name of ["山田 太郎", "Sam 🎉", "Łukasz", "", "  "]) assert.equal(savedName(name, "sam-dev"), "sam-dev");
-  assert.equal(savedName("山田", undefined), "");
+test("a name the font can't draw is left out, never sent out for another font", () => {
+  assert.equal(savedName(" Zoë Peña "), "Zoë Peña");
+  for (const name of ["山田 太郎", "Sam 🎉", "Łukasz", "", "  "]) assert.equal(savedName(name), "");
 });
 
 test("the busiest weekday isn't called most of the year, and one day isn't a streak", () => {
@@ -75,14 +74,14 @@ test("the busiest weekday isn't called most of the year, and one day isn't a str
 
 test("month counts too wide for their column are shortened", () => {
   const html = renderToStaticMarkup(
-    wrappedPoster("Sam", savedWrapped(summarizeYear({ year: 2026, days: [{ day: "2026-06-02", count: 29_400 }, { day: "2026-07-02", count: 9_999 }], events: [], now }))),
+    wrappedPoster({ name: "Sam", login: "sam-dev" }, savedWrapped(summarizeYear({ year: 2026, days: [{ day: "2026-06-02", count: 29_400 }, { day: "2026-07-02", count: 9_999 }], events: [], now }))),
   );
   assert.ok(html.includes(">29K<") && html.includes(">9,999<"));
 });
 
 test("the saved picture has the year, the facts, all twelve months and the roast", () => {
-  const html = renderToStaticMarkup(wrappedPoster("Sam", savedWrapped(wrapped))).replaceAll("&#x27;", "'");
-  for (const text of ["Sam", "2026", "39 contributions in 2026", "2 days in a row", wrapped.roast]) {
+  const html = renderToStaticMarkup(wrappedPoster({ name: "Sam", login: "sam-dev" }, savedWrapped(wrapped))).replaceAll("&#x27;", "'");
+  for (const text of ["Sam", "@sam-dev", "2026", "39 contributions in 2026", "2 days in a row", wrapped.roast]) {
     assert.ok(html.includes(text), `missing: ${text}`);
   }
   for (const { month } of wrapped.months) assert.ok(html.includes(`>${month}<`), `missing: ${month}`);
@@ -117,7 +116,7 @@ test("months without data are left blank, not shown as zero", () => {
     events: [],
     now,
   });
-  const html = renderToStaticMarkup(wrappedPoster("Sam", savedWrapped(partial)));
+  const html = renderToStaticMarkup(wrappedPoster({ name: "Sam", login: "sam-dev" }, savedWrapped(partial)));
   // September and November are covered and empty. January to August aren't covered.
   assert.equal(html.match(/>0</g)?.length, 2);
 });

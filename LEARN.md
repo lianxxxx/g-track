@@ -78,7 +78,7 @@ Mga natutunan sa bawat step, simple Taglish.
 
 - Pag may bagong field sa `savedWrapped` na may repo name, lalabas ito sa file. Kaya may test na gumagawa ng totoong picture at hinahanap ang repo names.
 - Limitado ang kaya ng `next/og`: inline styles lang, at bumabagal bawat SVG (mga 0.25 seconds isa). Kaya mga simpleng box ang bullets.
-- Basic Latin letters lang ang font. Pag may emoji o Japanese ang pangalan, GitHub login ang ilalagay, kasi hihingi sana ng font ang `next/og` sa Google at masasama ang pangalan mo.
+- Basic Latin letters lang ang font. Pag may emoji o Japanese ang pangalan, username na lang ang lalabas, kasi hihingi sana ng font ang `next/og` sa Google at masasama ang pangalan mo.
 - Naka-lista na ang `sharp` sa `package.json`. Kasama na ito dati ng Next, pero direkta na natin itong gamit, kaya huwag tanggalin.
 
 **3 tanong**

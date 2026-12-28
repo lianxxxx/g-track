@@ -7,9 +7,13 @@ export type CardId = "total" | "active" | "streak" | "month" | "weekday" | "day"
 export type WrappedCard = { id: CardId; say: string; sub: string };
 
 /** The story: one fact per card, only the ones this year has, and the roast to finish. */
-export function wrappedCards(wrapped: Wrapped): WrappedCard[] {
+export function wrappedCards(wrapped: Wrapped, login?: string): WrappedCard[] {
   const { year, total, activeDays, daysSoFar, longestStreak, busiestMonth, busiestWeekday, topDay } = wrapped;
-  const roast: WrappedCard = { id: "roast", say: wrapped.roast, sub: `Your ${year} on GitHub` };
+  const roast: WrappedCard = {
+    id: "roast",
+    say: wrapped.roast,
+    sub: `${login ? `@${login}'s` : "Your"} ${year} on GitHub`,
+  };
   if (total === 0) return [roast];
 
   const share = activeDays / daysSoFar;

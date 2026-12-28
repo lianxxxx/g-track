@@ -103,7 +103,7 @@ export default function WrappedLandingPage() {
               Swipe through a made-up year. Yours comes with your own numbers, and your own roast.
             </p>
             <div className="mt-8">
-              <WrappedCards wrapped={sampleWrapped(year)} />
+              <WrappedCards wrapped={sampleWrapped(year)} login="your-username" />
             </div>
           </div>
         </section>

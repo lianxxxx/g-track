@@ -4,8 +4,8 @@ import type { Wrapped } from "@/lib/wrapped";
 import { type WrappedCard, wrappedCards } from "@/lib/wrapped-cards";
 
 /** The whole Wrapped as swipeable story cards, on /dashboard/wrapped and the public sample. */
-export function WrappedCards({ wrapped }: { wrapped: Wrapped }) {
-  const cards = wrappedCards(wrapped);
+export function WrappedCards({ wrapped, login }: { wrapped: Wrapped; login?: string }) {
+  const cards = wrappedCards(wrapped, login);
   return (
     <WrappedStory
       key={wrapped.year}
@@ -46,7 +46,7 @@ function Card({ card: { id, say, sub }, wrapped }: { card: WrappedCard; wrapped:
           {say}
         </p>
         <p
-          className={`text-[5.4cqw] leading-snug mt-[3cqw] ${isRoast ? "" : "text-brand-300"}`}
+          className={`text-[5.4cqw] leading-snug mt-[3cqw] wrap-anywhere ${isRoast ? "" : "text-brand-300"}`}
         >
           {sub}
         </p>
