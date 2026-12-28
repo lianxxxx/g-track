@@ -152,6 +152,8 @@ export default async function DashboardPage({
               {hasSynced && (
                 <div className="flex shrink-0 items-start gap-2">
                   <PeriodMenu
+                    param="period"
+                    label="Time window"
                     options={periods.map(({ key, label }) => ({ key, label }))}
                     current={period.key}
                   />
