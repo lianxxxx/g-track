@@ -14,7 +14,7 @@ type Mood = "happy" | "asleep" | "wow" | "smug";
 type Colors = { ink: string; paper: string };
 
 /** The character: a solid square with a face, `size` units wide. */
-function Buddy({ x, y, size, mood, ink, paper }: { x: number; y: number; size: number; mood: Mood } & Colors) {
+export function Buddy({ x, y, size, mood, ink, paper }: { x: number; y: number; size: number; mood: Mood } & Colors) {
   const line = { fill: "none", stroke: paper, strokeWidth: 1.6, strokeLinecap: "round" as const };
   return (
     <g transform={`translate(${x} ${y}) scale(${size / 26})`}>
@@ -22,11 +22,11 @@ function Buddy({ x, y, size, mood, ink, paper }: { x: number; y: number; size: n
         <rect width={26} height={26} rx={6} fill={ink} />
         {mood === "asleep" && <path d="M6 12q2 2 4 0M16 12q2 2 4 0M12 17h2" {...line} />}
         {mood === "smug" && (
-          <>
+          <g>
             <path d="M5.5 10h5M15.5 10h5M10 17.5q4 1.5 7-1.5" {...line} />
             <circle cx={9} cy={11.8} r={1.5} fill={paper} />
             <circle cx={19} cy={11.8} r={1.5} fill={paper} />
-          </>
+          </g>
         )}
         {(mood === "happy" || mood === "wow") && (
           <>

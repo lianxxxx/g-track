@@ -75,12 +75,19 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
               />
             )}
             <a
-              href={`/dashboard/wrapped/image?year=${year}&download=1`}
-              download={`g-track-wrapped-${year}.png`}
+              href={`/dashboard/wrapped/image?year=${year}`}
+              download={`g-track-wrapped-${year}.jpg`}
               className="inline-flex h-10 items-center gap-2 rounded-btn bg-accent-primary px-4.5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
               <FiDownload className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-              Download image
+              Save picture
+            </a>
+            <a
+              href={`/dashboard/wrapped/image?year=${year}&format=pdf`}
+              download={`g-track-wrapped-${year}.pdf`}
+              className="inline-flex h-10 items-center rounded-item border border-glass-border bg-glass px-3.5 text-sm text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-accent-primary"
+            >
+              Save PDF
             </a>
           </div>
         )}
