@@ -9,7 +9,7 @@ const paper = "#060a08";
 const muted = "#9db0a5";
 
 const INNER = posterSize.width - 2 * 80;
-const CHART = 330;
+const CHART = 260;
 
 /** From 10,000 up a full number is wider than its column. */
 const monthCount = (count: number) =>
@@ -42,12 +42,13 @@ export function wrappedPoster(
       }}
     >
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", gap: 16, fontSize: 34, maxWidth: INNER, whiteSpace: "nowrap" }}>
-          {/* A long name is cut short, the username never is. */}
-          {login && <div style={{ flexShrink: 0 }}>{`@${login}`}</div>}
-          {name && <div style={{ color: muted, overflow: "hidden", textOverflow: "ellipsis" }}>{name}</div>}
-        </div>
-        <div style={{ fontSize: 92, letterSpacing: -3, marginTop: 6 }}>{`${year} on GitHub`}</div>
+        {name && (
+          <div style={{ fontSize: 52, letterSpacing: -1, maxWidth: INNER, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {name}
+          </div>
+        )}
+        {login && <div style={{ fontSize: 32, color: muted, marginTop: 2 }}>{`@${login}`}</div>}
+        <div style={{ fontSize: 92, letterSpacing: -3, marginTop: 28 }}>{`${year} on GitHub`}</div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column" }}>
