@@ -29,7 +29,6 @@ export function generateMetadata(): Metadata {
   };
 }
 
-
 /** Each answer works on its own, since search and AI tools quote them without the question. */
 function wrappedFaqs(year: number): Faq[] {
   return [

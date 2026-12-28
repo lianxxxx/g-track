@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { summarizeYear } from "@/lib/wrapped";
-import { snakePath, wrappedCards } from "@/lib/wrapped-cards";
+import { dayLevel, filledCells, monthHeights, snakePath, wrappedCards } from "@/lib/wrapped-cards";
 import { sampleWrapped } from "@/lib/wrapped-sample";
 
 const now = new Date("2027-01-01T00:00:00Z");
@@ -13,7 +13,7 @@ test("one fact per card, and the roast is last", () => {
   const cards = wrappedCards(wrapped);
   assert.deepEqual(
     cards.map(({ id }) => id),
-    ["total", "active", "streak", "month", "weekday", "day", "repo", "roast"],
+    ["total", "active", "streak", "month", "weekday", "day", "roast"],
   );
   assert.equal(cards.at(-1)?.say, wrapped.roast);
 });
@@ -62,4 +62,63 @@ test("the sample reads like a real year", () => {
   assert.equal(wrapped.isOver, true);
   assert.equal(wrapped.total, wrapped.months.reduce((sum, { count }) => sum + count, 0));
   assert.match(wrapped.roast, /main character/);
+});
+
+const year = (counts: Record<string, number>, events: (typeof event)[] = [], at = now) =>
+  summarizeYear({ year: 2026, days: Object.entries(counts).map(([day, count]) => ({ day, count })), events, now: at });
+
+test("a tie has no winner", () => {
+  // One Sunday in February, one Wednesday in June.
+  const tied = year({ "2026-02-01": 1, "2026-06-03": 1 });
+  assert.equal(tied.busiestMonth, null);
+  assert.equal(tied.busiestWeekday, null);
+  const cards = wrappedCards(tied);
+  assert.deepEqual(cards.map(({ id }) => id), ["total", "active", "streak", "day", "roast"]);
+  assert.doesNotMatch(tied.roast, /Sunday/);
+});
+
+test("the other weekdays are only called asleep when they were", () => {
+  const sub = (counts: Record<string, number>) =>
+    wrappedCards(year(counts)).find(({ id }) => id === "weekday")?.sub;
+  assert.equal(sub({ "2026-06-02": 10, "2026-06-03": 2 }), "Everyone else was asleep.");
+  assert.equal(sub({ "2026-06-02": 10, "2026-06-03": 9 }), "The other days tried.");
+});
+
+test("a streak longer than the snake says so", () => {
+  const days = Object.fromEntries(
+    Array.from({ length: 60 }, (_, index) => [new Date(Date.UTC(2026, 2, 1 + index)).toISOString().slice(0, 10), 1]),
+  );
+  assert.equal(wrappedCards(year(days)).find(({ id }) => id === "streak")?.sub, "The snake ran out of card.");
+});
+
+test("the heart is only full when every day was active", () => {
+  assert.equal(filledCells(40, 1, 365), 1);
+  assert.equal(filledCells(40, 361, 365), 39);
+  assert.equal(filledCells(40, 365, 365), 40);
+});
+
+test("a tiny month still gets a square next to a huge one, an empty one doesn't", () => {
+  assert.deepEqual(monthHeights([1000, 1, 0, 500]), [10, 1, 0, 5]);
+});
+
+test("a square is solid only on the biggest day", () => {
+  const wrapped = year({ "2026-01-01": 1, "2026-01-02": 4, "2026-01-03": 40 });
+  assert.deepEqual([0, 1, 40].map((count) => dayLevel(wrapped, count)), [0, 1, 4]);
+});
+
+test("early in the year the repo card doesn't claim 90 days", () => {
+  const early = summarizeYear({
+    year: 2027,
+    days: [{ day: "2027-01-01", count: 2 }],
+    events: [event],
+    now: new Date("2027-01-10T12:00:00Z"),
+  });
+  assert.equal(wrappedCards(early).find(({ id }) => id === "repo")?.sub, "Your top repo so far this year.");
+});
+
+test("a very long repo name is shortened, not the sentence", () => {
+  const long = { ...event, project: "a-really-long-repo-name-".repeat(4) };
+  const say = wrappedCards(year({ "2026-06-02": 1 }, [long])).find(({ id }) => id === "repo")?.say ?? "";
+  assert.ok(say.length <= 58);
+  assert.match(say, /… is basically home$/);
 });

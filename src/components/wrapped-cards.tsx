@@ -24,7 +24,7 @@ function Card({ card: { id, say, sub }, wrapped }: { card: WrappedCard; wrapped:
   // Long lines (a big month's roast, a long repo name) step down so they always fit.
   const size = isRoast
     ? say.length > 75 ? "text-[11cqw]" : "text-[13cqw]"
-    : say.length > 42 ? "text-[8cqw]" : "text-[9.6cqw]";
+    : say.length > 30 ? "text-[8cqw]" : "text-[9.6cqw]";
 
   return (
     <div

@@ -69,8 +69,8 @@ export function WrappedStory({ label, cards }: { label: string; cards: { id: str
     <section aria-roledescription="carousel" aria-label={label}>
       <ul
         ref={track}
-        tabIndex={0}
-        aria-label="Cards. Use the arrow keys to move."
+        tabIndex={last > 0 ? 0 : undefined}
+        aria-label={last > 0 ? "Cards. Use the arrow keys to move." : undefined}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
         className="wrapped-track relative flex snap-x snap-mandatory items-center gap-4 overflow-x-auto overscroll-x-contain rounded-card py-3 focus-visible:outline-2 focus-visible:outline-accent-primary motion-safe:scroll-smooth"
@@ -89,7 +89,7 @@ export function WrappedStory({ label, cards }: { label: string; cards: { id: str
       </ul>
 
       {cards.length > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-3">
+        <div className="mt-4 flex items-center justify-center min-[360px]:gap-3">
           <button
             type="button"
             aria-label="Previous card"
@@ -107,7 +107,7 @@ export function WrappedStory({ label, cards }: { label: string; cards: { id: str
                 aria-label={`Go to card ${index + 1}`}
                 aria-current={index === current ? "true" : undefined}
                 onClick={() => goTo(index)}
-                className="flex h-10 w-6 items-center justify-center rounded-chip focus-visible:outline-2 focus-visible:outline-accent-primary"
+                className="flex h-10 w-6 shrink-0 items-center justify-center rounded-chip focus-visible:outline-2 focus-visible:outline-accent-primary"
               >
                 <span
                   className={`rounded-[3px] border ${

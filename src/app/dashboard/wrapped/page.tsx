@@ -57,9 +57,11 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
             Your {year} on <span className="italic">GitHub</span>
           </h1>
           <p className="mt-2 max-w-xl text-balance text-brand-300">
-            {wrapped.hasSynced
-              ? "Swipe through it. The last card has opinions."
-              : "Sync your GitHub first, then come back for the recap."}
+            {!wrapped.hasSynced
+              ? "Sync your GitHub first, then come back for the recap."
+              : wrapped.total > 0
+                ? "Swipe through it. The last card has opinions."
+                : "Nothing to swipe through yet, but there is one opinion."}
           </p>
         </div>
         {wrapped.years.length > 0 && (

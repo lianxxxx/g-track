@@ -1,9 +1,10 @@
-import { type CardId, snakePath } from "@/lib/wrapped-cards";
+import { type CardId, dayLevel, filledCells, isAwake, isBest, monthHeights, snakePath } from "@/lib/wrapped-cards";
 import type { Wrapped } from "@/lib/wrapped";
 
 /* Drawings for the Wrapped story cards. Everything is built from contribution squares on one grid
-   of 8 x 15 cells, and every number drawn is the real one. The squares with a face are one
-   character that turns up on every card. */
+   of 8 x 15 cells. Hatched and solid squares that count something use the real numbers; the house
+   and the giant square are only pictures. The square with a face is one character that turns up
+   on every card. */
 
 const CELL = 30;
 const SIZE = 26;
@@ -69,7 +70,7 @@ const house = ["...##...", "..####..", ".######.", "########", ".######.", ".##.
 const cellsOf = (shape: string[]) =>
   shape.flatMap((line, row) => [...line].flatMap((char, column) => (char === "#" ? [[column, row] as const] : [])));
 
-/** The art area starts at this grid row; the words fill the rest of the card. */
+/** Where the words go. The drawing gets the other 9 or 10 rows. */
 export const textAtTop: Record<CardId, boolean> = {
   total: true, active: false, streak: true, month: false, weekday: true, day: false, repo: true, roast: false,
 };
@@ -114,12 +115,6 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
       case "total": {
         // 18 across, with a 3 x 3 gap in the last corner for the buddy: 369 places, one per day.
         const step = 236 / 18;
-        // Against the usual active day, so one huge day doesn't make every other one look quiet.
-        const usual = wrapped.total / wrapped.activeDays;
-        const levelOf = (count: number) => {
-          if (count === wrapped.topDay?.count) return 4;
-          return count > usual * 1.3 ? 3 : count > usual * 0.7 ? 2 : 1;
-        };
         const places = Array.from({ length: 18 * 21 }, (_, index) => [index % 18, Math.floor(index / 18)]).filter(
           ([column, row]) => column < 15 || row < 18,
         );
@@ -131,7 +126,7 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
                 x={places[index][0] * step}
                 y={places[index][1] * step}
                 size={step - 2.4}
-                level={count ? levelOf(count) : 0}
+                level={dayLevel(wrapped, count ?? 0)}
                 faint={count === null}
                 {...square}
               />
@@ -143,7 +138,7 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
 
       case "active": {
         const cells = cellsOf(heart).reverse();
-        const filled = Math.max(1, Math.round((cells.length * wrapped.activeDays) / wrapped.daysSoFar));
+        const filled = filledCells(cells.length, wrapped.activeDays, wrapped.daysSoFar);
         return (
           <>
             {empty(9, (column, row) => heart[row - 1]?.[column] === "#")}
@@ -183,16 +178,15 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
       }
 
       case "month": {
-        const peak = Math.max(1, ...wrapped.months.map(({ count }) => count));
-        const best = wrapped.months.findIndex(({ count }) => count === peak);
+        const heights = monthHeights(wrapped.months.map(({ count }) => count));
+        const best = wrapped.months.reduce((top, { count }, index, all) => (count > all[top].count ? index : top), 0);
         const step = 236 / 12;
         const base = 9 * CELL - 4;
-        const height = (count: number) => (count > 0 ? Math.max(1, Math.round((count / peak) * 10)) : 0);
         const buddyX = Math.min(236 - 38, Math.max(0, best * step + step / 2 - 20));
         return (
           <>
-            {wrapped.months.map(({ month, count }, index) =>
-              Array.from({ length: height(count) }, (_, level) => (
+            {wrapped.months.map(({ month }, index) =>
+              Array.from({ length: heights[index] }, (_, level) => (
                 <Square
                   key={`${month}-${level}`}
                   x={index * step}
@@ -218,8 +212,9 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
       }
 
       case "weekday": {
-        // Seven squares like a week on the graph, Sunday first. The best day is up, the rest sleep.
-        const best = wrapped.weekday;
+        // Seven squares like a week on the graph, Sunday first. Days that did less than half sleep.
+        const { weekdays } = wrapped;
+        const best = weekdays.findIndex((_, day) => isBest(weekdays, day));
         const floor = 7 * CELL - 4;
         return (
           <>
@@ -239,8 +234,8 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
                 </g>
               ) : (
                 <g key={day}>
-                  <Buddy x={x} y={floor - 24} size={24} mood="asleep" {...colors} />
-                  <path
+                  <Buddy x={x} y={floor - 24} size={24} mood={isAwake(weekdays, day) ? "happy" : "asleep"} {...colors} />
+                  {!isAwake(weekdays, day) && <path
                     d={`M${x + 13} ${floor - 38}h6l-6 7h6`}
                     fill="none"
                     stroke={ink}
@@ -248,7 +243,7 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     opacity={0.7}
-                  />
+                  />}
                 </g>
               );
             })}
@@ -283,7 +278,9 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
           </>
         );
 
-      case "roast":
+      case "roast": {
+        // The last 12 days covered.
+        const recent = wrapped.daily.filter((count) => count !== null).slice(-12);
         return (
           <>
             {Array.from({ length: 24 }, (_, index) => [index % 8, Math.floor(index / 8)])
@@ -293,13 +290,14 @@ export function WrappedArt({ id, wrapped, ink, paper }: { id: CardId; wrapped: W
                   key={`${column}-${row}`}
                   x={column * CELL}
                   y={row * CELL}
-                  level={[0, 2, 1, 3, 0, 1, 3, 2, 1, 0, 2, 1][(column - 4) * 3 + row]}
+                  level={dayLevel(wrapped, recent[row * 4 + column - 4] ?? 0)}
                   {...square}
                 />
               ))}
             <Buddy x={0} y={0} size={86} mood="smug" {...colors} />
           </>
         );
+      }
     }
   }
 }

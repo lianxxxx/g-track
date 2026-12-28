@@ -25,6 +25,13 @@ type Day = { day: string; count: number };
 
 const toDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
+/** Index of the highest value, or -1 when it's zero or tied: a tie has no winner. */
+function winner(values: number[]) {
+  const top = Math.max(...values);
+  const index = values.indexOf(top);
+  return top > 0 && index === values.lastIndexOf(top) ? index : -1;
+}
+
 /** Years with at least one contribution, newest first. */
 export function wrappedYears(days: Day[]) {
   const years = new Set(days.filter(({ count }) => count > 0).map(({ day }) => Number(day.slice(0, 4))));
@@ -118,8 +125,6 @@ export function summarizeYear({
     return day < since || day > toDay(lastMs) ? null : (counts.get(day) ?? 0);
   });
 
-  const weekday = weekdays.indexOf(Math.max(...weekdays));
-
   const mix = { commits: 0, prs: 0, reviews: 0, issues: 0 };
   for (const event of events) mix[typeGroups[event.type]]++;
 
@@ -133,10 +138,10 @@ export function summarizeYear({
     activeDays,
     daysSoFar,
     longestStreak,
-    busiestMonth: total > 0 ? monthNames[months.indexOf(Math.max(...months))] : null,
-    /** Index of the busiest weekday, 0 for Sunday. */
-    weekday,
-    busiestWeekday: total > 0 ? weekdayNames[weekday] : null,
+    busiestMonth: monthNames[winner(months)] ?? null,
+    /** Contributions per weekday, Sunday first. */
+    weekdays,
+    busiestWeekday: weekdayNames[winner(weekdays)] ?? null,
     topDay,
     daily,
     currentMonth: new Date(lastMs).getUTCMonth(),

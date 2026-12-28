@@ -16,7 +16,6 @@ export function sampleWrapped(year: number) {
     days.push({ day, count });
   }
 
-  const project = { project: "g-track", projectFullName: "sam/g-track", projectId: "sample" };
-  const events = (["commit", "commit", "pr_opened"] as const).map((type) => ({ type, ...project }));
-  return summarizeYear({ year, days, events, now: new Date(Date.UTC(year + 1, 0, 1)) });
+  // No events, so no repo card: the page promises that repo names are never public.
+  return summarizeYear({ year, days, events: [], now: new Date(Date.UTC(year + 1, 0, 1)) });
 }
