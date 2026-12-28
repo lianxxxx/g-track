@@ -3,29 +3,34 @@ import { ImageResponse } from "next/og";
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
 import { plural } from "@/lib/format";
+import { coverage } from "@/lib/wrapped";
 
 const size = { width: 1200, height: 630 };
 
-/** The Wrapped recap as a 1200x630 PNG. `?download=1` saves it as a file instead of opening it. */
+/** The Wrapped recap of `?year=` as a 1200x630 PNG. `?download=1` saves it as a file instead of opening it. */
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session) {
     return Response.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  const wrapped = await getYearWrapped(session.user.id);
+  const { searchParams } = new URL(request.url);
+  const wrapped = await getYearWrapped(session.user.id, searchParams.get("year") ?? undefined);
+  if (!wrapped) {
+    return Response.json({ error: "Nothing for that year" }, { status: 404 });
+  }
   const { year } = wrapped;
   const name = session.user.name.trim() || "Someone";
 
   const facts = [
-    plural(wrapped.total, "contribution"),
+    `${plural(wrapped.total, "contribution")} ${coverage(wrapped)}`,
     `${plural(wrapped.longestStreak, "day")} longest streak`,
     wrapped.busiestMonth ? `${wrapped.busiestMonth} was the busiest month` : null,
     // No repo names on a picture made for sharing: they can be private or work repos.
     wrapped.busiestWeekday ? `${wrapped.busiestWeekday}s were the busiest` : null,
   ].filter((fact): fact is string => fact !== null);
 
-  const download = new URL(request.url).searchParams.get("download") === "1";
+  const download = searchParams.get("download") === "1";
   const filename = `g-track-wrapped-${year}.png`;
 
   return new ImageResponse(

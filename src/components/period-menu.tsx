@@ -8,9 +8,20 @@ import { useMenu } from "@/components/use-menu";
 
 type Option = { key: string; label: string };
 
-/** "Last 7 days" dropdown. Each option is a link to `?period=`, so the server
- *  renders the chosen window and the choice survives a reload. */
-export function PeriodMenu({ options, current }: { options: Option[]; current: string }) {
+/** Dropdown for a time window ("Last 7 days", a year). Each option is a link to `?<param>=`, so
+ *  the server renders the choice and it survives a reload. */
+export function PeriodMenu({
+  param,
+  label,
+  options,
+  current,
+}: {
+  param: string;
+  /** What is being picked, for screen readers. */
+  label: string;
+  options: Option[];
+  current: string;
+}) {
   const { open, setOpen, rootProps } = useMenu();
   const selected = options.find((option) => option.key === current);
 
@@ -18,6 +29,7 @@ export function PeriodMenu({ options, current }: { options: Option[]; current: s
     <div {...rootProps} className="relative">
       <button
         type="button"
+        aria-label={`${label}: ${selected?.label}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -41,20 +53,20 @@ export function PeriodMenu({ options, current }: { options: Option[]; current: s
       {open && (
         <div
           role="menu"
-          aria-label="Time window"
-          className="absolute right-0 top-12 z-50 w-48 rounded-card border border-glass-border bg-brand-900 p-2 light:bg-brand-950"
+          aria-label={label}
+          className="absolute right-0 top-12 z-50 w-max min-w-full rounded-card border border-glass-border bg-brand-900 p-2 light:bg-brand-950"
         >
           {options.map((option) => {
             const isCurrent = option.key === current;
             return (
               <Link
                 key={option.key}
-                href={`?period=${option.key}`}
+                href={`?${param}=${option.key}`}
                 scroll={false}
                 role="menuitem"
                 aria-current={isCurrent ? "true" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex items-center justify-between rounded-item px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
+                className={`flex items-center justify-between gap-4 rounded-item px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
                   isCurrent ? "text-brand-50" : "text-brand-300 hover:text-brand-50"
                 }`}
               >

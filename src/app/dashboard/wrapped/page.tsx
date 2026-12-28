@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   FiActivity,
   FiAlertCircle,
@@ -16,37 +16,32 @@ import {
   FiZap,
 } from "react-icons/fi";
 
+import { PeriodMenu } from "@/components/period-menu";
 import { SyncButton } from "@/components/sync-button";
 import { MonthChart, type WrappedFact, WrappedFacts } from "@/components/wrapped-parts";
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
 import { plural } from "@/lib/format";
+import { coverage, formatDay } from "@/lib/wrapped";
 
 export const metadata: Metadata = {
   title: "Wrapped",
 };
 
-function formatDay(day: string) {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-export default async function WrappedPage() {
+export default async function WrappedPage({ searchParams }: PageProps<"/dashboard/wrapped">) {
   const session = await getSession();
   if (!session) redirect("/login?next=wrapped");
 
   const { user } = session;
-  const wrapped = await getYearWrapped(user.id);
-  const { year } = wrapped;
+  const wrapped = await getYearWrapped(user.id, (await searchParams).year);
+  if (!wrapped) notFound();
+  const { year, isOver } = wrapped;
 
   const yearFacts: WrappedFact[] = [
     {
       icon: FiActivity,
       label: "Contributions",
-      value: `${wrapped.total.toLocaleString("en-US")} since January 1`,
+      value: `${wrapped.total.toLocaleString("en-US")} ${coverage(wrapped)}`,
     },
     {
       icon: FiCheckCircle,
@@ -110,15 +105,25 @@ export default async function WrappedPage() {
               : "Sync your GitHub first, then come back for the recap."}
           </p>
         </div>
-        {wrapped.hasSynced && (
-          <a
-            href="/dashboard/wrapped/image?download=1"
-            download={`g-track-wrapped-${year}.png`}
-            className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-btn bg-accent-primary px-4.5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary sm:self-auto"
-          >
-            <FiDownload className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            Download image
-          </a>
+        {wrapped.years.length > 0 && (
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {wrapped.years.length > 1 && (
+              <PeriodMenu
+                param="year"
+                label="Year"
+                options={wrapped.years.map((option) => ({ key: `${option}`, label: `${option}` }))}
+                current={`${year}`}
+              />
+            )}
+            <a
+              href={`/dashboard/wrapped/image?year=${year}&download=1`}
+              download={`g-track-wrapped-${year}.png`}
+              className="inline-flex h-10 items-center gap-2 rounded-btn bg-accent-primary px-4.5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
+            >
+              <FiDownload className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+              Download image
+            </a>
+          </div>
         )}
       </div>
 
@@ -135,7 +140,7 @@ export default async function WrappedPage() {
         </div>
       ) : (
         <>
-          <section aria-label={`${year} so far`} className="mt-10">
+          <section aria-label={isOver ? `${year}` : `${year} so far`} className="mt-10">
             <WrappedFacts label="Highlights" facts={yearFacts} className="grid sm:grid-cols-2" />
           </section>
 
@@ -145,6 +150,7 @@ export default async function WrappedPage() {
             </h2>
             <MonthChart
               months={wrapped.months}
+              firstMonth={Number(wrapped.since.slice(5, 7)) - 1}
               currentMonth={wrapped.currentMonth}
               className="mt-6 h-56"
             />
@@ -152,7 +158,7 @@ export default async function WrappedPage() {
 
           <section aria-labelledby="recent-heading" className="mt-14">
             <h2 id="recent-heading" className="font-heading text-lg font-medium text-brand-50">
-              Last 90 days
+              Last 90 days{isOver && ` of ${year}`}
             </h2>
             <p className="mt-1 text-sm text-brand-400">
               GitHub only shares about 90 days of events, so repos and the mix cover that
@@ -166,7 +172,7 @@ export default async function WrappedPage() {
               />
             ) : (
               <p className="mt-6 text-sm text-brand-300">
-                Your public events will show up here after your next push.
+                {isOver ? "No public events saved from those days." : "No public events for this year yet."}
               </p>
             )}
           </section>
