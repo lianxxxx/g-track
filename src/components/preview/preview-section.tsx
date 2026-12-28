@@ -5,10 +5,11 @@ import {
   FiActivity,
   FiCalendar,
   FiGitCommit,
-  FiMessageCircle,
   FiTarget,
   FiTrendingUp,
 } from "react-icons/fi";
+
+import { SquareFace } from "@/components/contribution-graph";
 
 const features = [
   {
@@ -37,7 +38,8 @@ const features = [
     body: "Your newest commit, with its repo and a link, right after you sync.",
   },
   {
-    icon: FiMessageCircle,
+    /* No icon: Wrapped gets the character from its own cards. */
+    icon: null,
     title: "Your GitHub Wrapped",
     body: "Your year in one page, with a little roast and a card to share.",
   },
@@ -90,19 +92,20 @@ export function PreviewSection() {
         <div
           ref={rowRef}
           onScroll={onScroll}
-          className="relative -mx-6 mt-14 flex snap-x snap-mandatory scroll-px-6 gap-8 overflow-x-auto px-6 pb-2 text-left [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+          className="relative -mx-6 mt-14 flex snap-x snap-mandatory scroll-px-6 gap-8 overflow-x-auto px-6 pb-2 text-center [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
         >
-          {features.map(({ icon: Icon, title, body }, index) => (
-            /* A line under the first row only, splitting the two rows on desktop. */
+          {features.map(({ icon: Icon, title, body }) => (
             <div
               key={title}
-              className={`w-full shrink-0 snap-start sm:w-auto ${
-                index < 3 ? "lg:border-b lg:border-glass-border lg:pb-12" : ""
-              }`}
+              className="flex w-full shrink-0 snap-start flex-col items-center sm:w-auto"
             >
-              <Icon className="h-5 w-5 text-brand-300" strokeWidth={1.75} aria-hidden />
+              {Icon ? (
+                <Icon className="h-5 w-5 text-brand-300" strokeWidth={1.75} aria-hidden />
+              ) : (
+                <SquareFace className="h-5 w-5" />
+              )}
               <h3 className="mt-4 font-medium text-brand-50">{title}</h3>
-              <p className="mt-1 text-sm leading-6 text-brand-300">{body}</p>
+              <p className="mt-1 text-balance text-sm leading-6 text-brand-300">{body}</p>
             </div>
           ))}
         </div>

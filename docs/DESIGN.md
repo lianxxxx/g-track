@@ -62,6 +62,10 @@ Swipeable cards on `/dashboard/wrapped` and `/wrapped`: one fact each, the roast
 - One movement only: the character hops when its card arrives, and not with reduced motion.
 - A tie has no winner, so its card is left out.
 
+## Landing page
+
+Keep it quiet: no cards and no big drawings. The square with a face from the Wrapped cards shows up twice, small and still: as one day in the hero graph and in place of the icon for Wrapped.
+
 ## Bars
 
 Outlined and hatched (`inkHatch`), with solid ink for the peak or a finished goal. See `BarList` and `MonthChart`.
