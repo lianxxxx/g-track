@@ -112,6 +112,14 @@ export function summarizeYear({
     if (count > 0 && (!topDay || count > topDay.count)) topDay = { day, count };
   }
 
+  // One entry per calendar day of the whole year, null for the days not covered.
+  const daily = Array.from({ length: (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / DAY_MS }, (_, index) => {
+    const day = toDay(Date.UTC(year, 0, 1) + index * DAY_MS);
+    return day < since || day > toDay(lastMs) ? null : (counts.get(day) ?? 0);
+  });
+
+  const weekday = weekdays.indexOf(Math.max(...weekdays));
+
   const mix = { commits: 0, prs: 0, reviews: 0, issues: 0 };
   for (const event of events) mix[typeGroups[event.type]]++;
 
@@ -126,8 +134,11 @@ export function summarizeYear({
     daysSoFar,
     longestStreak,
     busiestMonth: total > 0 ? monthNames[months.indexOf(Math.max(...months))] : null,
-    busiestWeekday: total > 0 ? weekdayNames[weekdays.indexOf(Math.max(...weekdays))] : null,
+    /** Index of the busiest weekday, 0 for Sunday. */
+    weekday,
+    busiestWeekday: total > 0 ? weekdayNames[weekday] : null,
     topDay,
+    daily,
     currentMonth: new Date(lastMs).getUTCMonth(),
     months: months.map((count, index) => ({ month: monthNames[index].slice(0, 3), count })),
     topRepos: countRepos(events).slice(0, 3),
@@ -136,6 +147,9 @@ export function summarizeYear({
 
   return { ...facts, roast: roastFor(facts) };
 }
+
+/** Everything known about one year. */
+export type Wrapped = ReturnType<typeof summarizeYear>;
 
 /** One playful line from whatever stands out most. Teasing, never mean. */
 function roastFor(facts: {

@@ -1,28 +1,21 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
-  FiActivity,
   FiAlertCircle,
-  FiAward,
-  FiCalendar,
-  FiCheckCircle,
   FiDownload,
   FiEye,
   FiFolder,
   FiFolderPlus,
   FiGitCommit,
   FiGitPullRequest,
-  FiSun,
-  FiZap,
 } from "react-icons/fi";
 
 import { PeriodMenu } from "@/components/period-menu";
 import { SyncButton } from "@/components/sync-button";
+import { WrappedCards } from "@/components/wrapped-cards";
 import { MonthChart, type WrappedFact, WrappedFacts } from "@/components/wrapped-parts";
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
-import { plural } from "@/lib/format";
-import { coverage, formatDay } from "@/lib/wrapped";
 
 export const metadata: Metadata = {
   title: "Wrapped",
@@ -36,42 +29,6 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
   const wrapped = await getYearWrapped(user.id, (await searchParams).year);
   if (!wrapped) notFound();
   const { year, isOver } = wrapped;
-
-  const yearFacts: WrappedFact[] = [
-    {
-      icon: FiActivity,
-      label: "Contributions",
-      value: `${wrapped.total.toLocaleString("en-US")} ${coverage(wrapped)}`,
-    },
-    {
-      icon: FiCheckCircle,
-      label: "Active days",
-      value: `${wrapped.activeDays} out of ${wrapped.daysSoFar}`,
-    },
-    {
-      icon: FiZap,
-      label: "Longest streak",
-      value: `${plural(wrapped.longestStreak, "day")} in a row`,
-    },
-  ];
-  if (wrapped.busiestMonth) {
-    const peak = Math.max(...wrapped.months.map((month) => month.count));
-    yearFacts.push({
-      icon: FiCalendar,
-      label: "Busiest month",
-      value: `${wrapped.busiestMonth}, with ${peak.toLocaleString("en-US")}`,
-    });
-  }
-  if (wrapped.busiestWeekday) {
-    yearFacts.push({ icon: FiSun, label: "Best weekday", value: wrapped.busiestWeekday });
-  }
-  if (wrapped.topDay) {
-    yearFacts.push({
-      icon: FiAward,
-      label: "Biggest day",
-      value: `${formatDay(wrapped.topDay.day)}, with ${wrapped.topDay.count.toLocaleString("en-US")}`,
-    });
-  }
 
   const [firstRepo, ...otherRepos] = wrapped.topRepos;
   const { commits, prs, reviews, issues } = wrapped.mix;
@@ -101,7 +58,7 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
           </h1>
           <p className="mt-2 max-w-xl text-balance text-brand-300">
             {wrapped.hasSynced
-              ? wrapped.roast
+              ? "Swipe through it. The last card has opinions."
               : "Sync your GitHub first, then come back for the recap."}
           </p>
         </div>
@@ -140,9 +97,9 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
         </div>
       ) : (
         <>
-          <section aria-label={isOver ? `${year}` : `${year} so far`} className="mt-10">
-            <WrappedFacts label="Highlights" facts={yearFacts} className="grid sm:grid-cols-2" />
-          </section>
+          <div className="mt-8">
+            <WrappedCards wrapped={wrapped} />
+          </div>
 
           <section aria-labelledby="months-heading" className="mt-14">
             <h2 id="months-heading" className="font-heading text-lg font-medium text-brand-50">

@@ -2,7 +2,7 @@ import type { IconType } from "react-icons";
 
 import { inkHatch } from "@/components/stat-charts";
 
-/* Pieces shared by the public Wrapped sample (/wrapped) and the real one (/dashboard/wrapped). */
+/* The parts of Wrapped below the story cards. The month chart is on public profiles too. */
 
 export type WrappedFact = { icon: IconType; label: string; value: string };
 
