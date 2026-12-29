@@ -61,10 +61,21 @@ Swipeable cards on `/dashboard/wrapped` and `/wrapped`: one fact each, the roast
 - Words are one sentence and one short line, at the top or the bottom.
 - One movement only: the character hops when its card arrives, and not with reduced motion.
 - A tie has no winner, so its card is left out.
+- The row starts at the left edge and ends at the right. The arrows under it are plain chevrons, no box.
 
 ## Landing page
 
-Keep it quiet: no cards and no big drawings. The square with a face from the Wrapped cards shows up twice, small and still: as one day in the hero graph and in place of the icon for Wrapped.
+Keep it quiet: no cards and no big drawings. The square with a face from the Wrapped cards shows up small and still: on a few squares of the hero skyline (each in another mood), in place of the icon for Wrapped, and in the row under the closing button (from asleep to sunglasses at the end). The footer has a faded one, asleep. The sunglasses are for the landing page and a sync from the last hour on the dashboard.
+
+The hero is a skyline of contribution squares with "g-track" in the middle. The letters are solid green and the faces solid ink, everything else is outlined or hatched, so the word is easy to read. Faces stay one square big: bigger ones were too much.
+
+## Error pages
+
+One face each, in the week above the title: asleep on the 404, shocked on the 500.
+
+## Dashboard
+
+The square with a face shows up three times on the overview, small: after the sync line (its mood follows the last sync), on the end of the activity line (its mood follows the streak), and asleep at the end of the page. Keep it to those, and never on the heatmap, where a solid square means a busy day.
 
 ## Bars
 

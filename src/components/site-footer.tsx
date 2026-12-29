@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { SquareFace } from "@/components/square-face";
 import { site } from "@/lib/site";
 
 const pageLinks = [
@@ -38,8 +39,10 @@ export function SiteFooter() {
           ))}
         </nav>
 
-        <p className="mt-6 text-xs text-brand-300">
+        <p className="mt-6 flex items-center gap-2 text-xs text-brand-300">
           © {new Date().getFullYear()} {site.name}
+          {/* End of the page, so it's asleep. */}
+          <SquareFace mood="asleep" className="h-3.5 w-3.5 opacity-60" />
         </p>
       </div>
     </footer>

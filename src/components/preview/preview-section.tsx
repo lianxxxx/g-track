@@ -9,7 +9,7 @@ import {
   FiTrendingUp,
 } from "react-icons/fi";
 
-import { SquareFace } from "@/components/contribution-graph";
+import { SquareFace } from "@/components/square-face";
 
 const features = [
   {

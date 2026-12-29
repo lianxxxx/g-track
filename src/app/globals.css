@@ -48,6 +48,7 @@
   --grain-opacity: 0.035;
   /* Grain is drawn black; flip it to white so it shows on the dark canvas. */
   --grain-filter: invert(1);
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="light"] {
@@ -83,10 +84,12 @@
   --heat-1: #bde8cc;
   --heat-2: #6fd097;
 
-  /* Near-white canvas with a faint stone warmth; the film grain gives it texture */
-  --page: #fcfcfb;
-  --grain-opacity: 0.05;
+  /* Neutral near-white, no warmth. The texture is tiny scattered specks, like recycled paper: film
+     grain covers everything and turns the white gray. */
+  --page: #fefefe;
+  --grain-opacity: 0.03;
   --grain-filter: none;
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -5.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -160,18 +163,10 @@
   mix-blend-mode: normal;
 }
 
-/* Wrapped story cards (see src/components/wrapped-story.tsx). Room on both sides lets the first and
-   last card reach the middle, and the character hops when its card gets there. */
+/* Wrapped story cards (see src/components/wrapped-story.tsx). The character hops when its card's
+   turn comes. */
 .wrapped-track {
   scrollbar-width: none;
-}
-.wrapped-track::before,
-.wrapped-track::after {
-  content: "";
-  flex: 0 0 max(0px, 50% - min(36vw, 8.75rem) - 1rem);
-}
-.wrapped-track::after {
-  flex-basis: max(0px, 50% - min(41vw, 10rem) - 1rem);
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-current="true"] .wrapped-buddy {
@@ -218,7 +213,7 @@
     pointer-events: none;
     opacity: var(--grain-opacity);
     filter: var(--grain-filter);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: var(--grain-image);
   }
 
   h1,

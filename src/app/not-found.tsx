@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { SquareFace } from "@/components/square-face";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 /* A week that fades out, drawn like the landing art: hatching that thins day by day,
-   then a dashed square where today's contribution should be. -1 marks that missing day. */
+   then the character from the Wrapped cards, asleep where today's contribution should be. -1 marks
+   that day. */
 const fadingWeek = [3, 3, 2, 1, 1, 0, -1];
 const cellStyle = [
   "border-brand-700",
@@ -56,14 +58,13 @@ export default function NotFound() {
               <path d={flatline} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
             </svg>
             <div className="grid grid-cols-7 justify-items-center">
-              {fadingWeek.map((level, index) => (
-                <span
-                  key={index}
-                  className={`h-6 w-6 rounded-md border ${
-                    level === -1 ? "border-dashed border-brand-50" : cellStyle[level]
-                  }`}
-                />
-              ))}
+              {fadingWeek.map((level, index) =>
+                level === -1 ? (
+                  <SquareFace key={index} mood="asleep" className="h-6 w-6" />
+                ) : (
+                  <span key={index} className={`h-6 w-6 rounded-md border ${cellStyle[level]}`} />
+                ),
+              )}
             </div>
           </div>
 

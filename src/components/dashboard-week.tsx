@@ -10,6 +10,8 @@ type Props = {
   events: { occurredAt: Date }[];
   /** Events per week the user aims for, or null when there's no goal. */
   weeklyGoal: number | null;
+  /** Off when the big number above is already this week's count. */
+  showCount: boolean;
 };
 
 /** Events in the last 7 days and in the 7 days before that. */
@@ -26,14 +28,17 @@ function countWeeks(events: { occurredAt: Date }[]) {
 }
 
 /** This week against last week in one sentence, then the weekly goal (or a nudge to set one). */
-export function DashboardWeek({ events, weeklyGoal }: Props) {
+export function DashboardWeek({ events, weeklyGoal, showCount }: Props) {
   const { thisWeek, lastWeek } = countWeeks(events);
 
   const diff = thisWeek - lastWeek;
-  const compare =
-    diff === 0
-      ? `${plural(thisWeek, "event")} this week. Same as last week.`
-      : `${plural(thisWeek, "event")} this week, ${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} than last week.`;
+  const change = `${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"}`;
+  let compare: string;
+  if (showCount) {
+    compare = `${plural(thisWeek, "event")} this week, ${diff === 0 ? "same as" : `${change} than`} last week.`;
+  } else {
+    compare = diff === 0 ? "Same as last week." : `That's ${change} than last week.`;
+  }
 
   return (
     <div className="mt-8 flex flex-col gap-4 text-sm text-brand-300">

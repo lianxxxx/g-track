@@ -1,4 +1,4 @@
-import { Buddy } from "@/components/wrapped-art";
+import { Buddy } from "@/components/square-face";
 import type { SavedWrapped } from "@/lib/wrapped-saved";
 
 export const posterSize = { width: 1080, height: 1920 };

@@ -2,11 +2,13 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
+import { SquareFace } from "@/components/square-face";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /* A week that was going fine, then crashed: hatching that stays dense, then empty cells after
-   the drop. Same cell styles as the 404 art. */
-const crashedWeek = [1, 2, 3, 3, 0, 0, 0];
+   the drop. -1 is the day it crashed: the character from the Wrapped cards, shocked. Same cell
+   styles as the 404 art. */
+const crashedWeek = [1, 2, 3, 3, -1, 0, 0];
 const cellStyle = [
   "border-brand-700",
   "border-brand-600",
@@ -73,9 +75,13 @@ export function ErrorScreen({ error, retry, homeHref = "/" }: Props) {
               />
             </svg>
             <div className="grid grid-cols-7 justify-items-center">
-              {crashedWeek.map((level, index) => (
-                <span key={index} className={`h-6 w-6 rounded-md border ${cellStyle[level]}`} />
-              ))}
+              {crashedWeek.map((level, index) =>
+                level === -1 ? (
+                  <SquareFace key={index} mood="wow" className="h-6 w-6" />
+                ) : (
+                  <span key={index} className={`h-6 w-6 rounded-md border ${cellStyle[level]}`} />
+                ),
+              )}
             </div>
           </div>
 
