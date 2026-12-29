@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { coverage, eventWindow, pickYear, summarizeYear, wrappedYears } from "@/lib/wrapped";
+import { coverage, eventWindow, pickYear, recapYear, summarizeYear, wrappedYears } from "@/lib/wrapped";
 
 const newYear = new Date("2027-01-01T00:00:00Z");
 const DAY_MS = 86_400_000;
@@ -69,16 +69,37 @@ test("a finished year's roast doesn't say it isn't over", () => {
 
 test("only years with contributions are listed, newest first", () => {
   const days = [
-    ...calendar("2025-12-30", "2025-12-31", () => 1),
+    ...calendar("2025-08-22", "2025-12-31", () => 1),
     ...all2026,
     ...calendar("2027-01-01", "2027-01-05", () => 0),
   ];
-  assert.deepEqual(wrappedYears(days), [2026, 2025]);
-  assert.deepEqual(wrappedYears([...days, { day: "2027-01-06", count: 1 }]), [2027, 2026, 2025]);
+  assert.deepEqual(wrappedYears(days, newYear), [2026, 2025]);
+  assert.deepEqual(wrappedYears([...days, { day: "2027-01-06", count: 1 }], newYear), [2027, 2026, 2025]);
 });
 
-test("no year asked for opens the newest one with data", () => {
-  assert.equal(pickYear(undefined, [2026, 2025], newYear), 2026);
+test("a finished year with under 30 days is left out, the current one never is", () => {
+  const from = (start: string) => wrappedYears([...calendar(start, "2025-12-31", () => 1), ...all2026], newYear);
+  assert.deepEqual(from("2025-12-02"), [2026, 2025]);
+  assert.deepEqual(from("2025-12-03"), [2026]);
+  assert.deepEqual(wrappedYears([{ day: "2027-01-01", count: 1 }], newYear), [2027]);
+  // Ahead of UTC, already in the next year.
+  assert.deepEqual(wrappedYears([{ day: "2027-01-01", count: 1 }], new Date("2026-12-31T23:00:00Z")), [2027]);
+});
+
+test("last year is the recap through January", () => {
+  assert.equal(recapYear(new Date("2026-12-31T23:59:59Z")), 2026);
+  assert.equal(recapYear(newYear), 2026);
+  assert.equal(recapYear(new Date("2027-01-31T23:59:59Z")), 2026);
+  assert.equal(recapYear(new Date("2027-02-01T00:00:00Z")), 2027);
+});
+
+test("no year asked for opens the recap year, or the newest one with data", () => {
+  const february = new Date("2027-02-01T00:00:00Z");
+  assert.equal(pickYear(undefined, [2027, 2026, 2025], newYear), 2026);
+  assert.equal(pickYear("2027", [2027, 2026], newYear), 2027);
+  assert.equal(pickYear(undefined, [2027, 2026], february), 2027);
+  assert.equal(pickYear(undefined, [2026, 2025], february), 2026);
+  assert.equal(pickYear(undefined, [2027], newYear), 2027);
   assert.equal(pickYear(undefined, [], newYear), 2027);
 });
 

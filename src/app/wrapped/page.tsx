@@ -8,16 +8,15 @@ import { PublicPageHeader } from "@/components/public-page-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WrappedCards } from "@/components/wrapped-cards";
 import { site } from "@/lib/site";
+import { recapYear } from "@/lib/wrapped";
 import { sampleWrapped } from "@/lib/wrapped-sample";
 
 /* Public, indexable page for "github wrapped" searches. The real Wrapped lives behind sign-in
-   at /dashboard/wrapped. Rebuilt daily so the year in the title rolls over on its own. */
+   at /dashboard/wrapped. Rebuilt daily so the year in the title rolls over on its own, in February. */
 export const revalidate = 86400;
 
-const currentYear = () => new Date().getUTCFullYear();
-
 export function generateMetadata(): Metadata {
-  const year = currentYear();
+  const year = recapYear();
   const title = `GitHub Wrapped ${year}: your year in code`;
   const description = `Your ${year} on GitHub in one page: total contributions, longest streak, busiest month and biggest day, private repos included. Download a card to share.`;
   return {
@@ -48,13 +47,13 @@ function wrappedFaqs(year: number): Faq[] {
     },
     {
       question: "When can I see my GitHub Wrapped?",
-      answer: "Any day, not just in December. g-track syncs every day, so your Wrapped always covers January 1 to today.",
+      answer: "Any day, not just in December. g-track syncs every day, so your Wrapped covers the year so far, and past years stay available.",
     },
   ];
 }
 
 export default function WrappedLandingPage() {
-  const year = currentYear();
+  const year = recapYear();
   const faqs = wrappedFaqs(year);
 
   return (
