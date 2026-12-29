@@ -2,11 +2,20 @@ import Link from "next/link";
 import { FiGithub } from "react-icons/fi";
 
 import { mulberry32 } from "@/components/contribution-graph";
+import { type Mood, SquareFace } from "@/components/square-face";
 import { inkCell } from "@/components/stat-charts";
 
 /* One short row of 16px contribution cells under the button, styled like the hero graph.
-   Seeded so SSR and client match. */
+   Some are the character from the Wrapped cards, going from asleep to the main character in
+   sunglasses. Seeded so SSR and client match. */
 const COLUMNS = 15;
+const faces = new Map<number, Mood>([
+  [1, "asleep"],
+  [4, "happy"],
+  [7, "wink"],
+  [10, "love"],
+  [COLUMNS - 1, "cool"],
+]);
 const rand = mulberry32(20261206);
 const stripLevels = Array.from({ length: COLUMNS }, () => {
   const r = rand();
@@ -44,12 +53,17 @@ export function CtaSection() {
           aria-hidden
           className="mt-10 flex items-center gap-1 sm:gap-1.5"
         >
-          {stripLevels.map((level, index) => (
-            <span
-              key={index}
-              className={`h-4 w-4 shrink-0 rounded-[3px] ${inkCell[level]}`}
-            />
-          ))}
+          {stripLevels.map((level, index) => {
+            const mood = faces.get(index);
+            return mood ? (
+              <SquareFace key={index} mood={mood} className="h-4 w-4 shrink-0" />
+            ) : (
+              <span
+                key={index}
+                className={`h-4 w-4 shrink-0 rounded-[3px] ${inkCell[level]}`}
+              />
+            );
+          })}
         </div>
       </div>
     </section>

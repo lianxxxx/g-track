@@ -3,18 +3,15 @@
 **Done**
 
 - Plan: `docs/superpowers/plans/2026-12-28-wrapped-years-cards-save.md`
-- Step 1, 2026 stays: live
-- Step 2, story cards: merged into `dev`
-- Step 3, picture and PDF: merged into `dev`
-- Small Wrapped touches on the landing page: merged into `dev`
+- 2026 stays, story cards, picture and PDF, landing touches: live
+- January fix (Wrapped opens last year through January), landing skyline, new light background, small faces, simpler overview: merged into `dev`
 
 **Now**
 
-- The last pull request (`dev` to `main`) waits for a final check and merge.
+- The pull request from `dev` to `main`, then a live check, including Save picture and Save PDF.
 
 **Blocked:** nothing
 
 **Notes**
 
-- Saving a picture or PDF hasn't been tried on Vercel yet, only locally. Try both once it's live.
 - Test against a throwaway database, not the one in the local `.env`.

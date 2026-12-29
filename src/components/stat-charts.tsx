@@ -1,5 +1,6 @@
 /* Line-art pieces shared by the landing page and the dashboard: hairline outlines,
-   diagonal hatching, and one ink line. No imports, so client components can use them too. */
+   diagonal hatching, and one ink line. Only a type import, so client components can use them too. */
+import type { ReactNode } from "react";
 
 export const inkHatch =
   "bg-[repeating-linear-gradient(135deg,var(--brand-50)_0_1.5px,transparent_1.5px_6px)]";
@@ -20,13 +21,15 @@ type CurveProps = {
   height?: number;
   /** Arrowhead at the end, where the series trails off. Best kept to the natural ratio, where it isn't stretched. */
   arrow?: boolean;
+  /** Something small to put on the last point, centered. */
+  end?: ReactNode;
   /** Sizing for the wrapper, e.g. "h-28" to stretch the line across a wide card. */
   className?: string;
 };
 
 /** Smooth ink line through `values`, with a hollow dot on the peak. All zeros draw a flat line.
  *  The line stretches to the box at a constant 2px; the dot is HTML so stretching can't squash it. */
-export function InkCurve({ values, width = 150, height = 60, arrow = false, className = "" }: CurveProps) {
+export function InkCurve({ values, width = 150, height = 60, arrow = false, end: endMark, className = "" }: CurveProps) {
   const max = Math.max(0, ...values);
   const points = values.map((value, index) => ({
     x: values.length > 1 ? (index / (values.length - 1)) * width : width / 2,
@@ -54,7 +57,13 @@ export function InkCurve({ values, width = 150, height = 60, arrow = false, clas
   const heading = Math.atan2(end.y - before.y, end.x - before.x);
   const wing = (offset: number) =>
     `${(end.x - Math.cos(heading + offset) * 7).toFixed(2)} ${(end.y - Math.sin(heading + offset) * 7).toFixed(2)}`;
-  const top = max > 0 ? points[values.indexOf(max)] : null;
+  const place = (point: { x: number; y: number }) => ({
+    left: `${((point.x + 6) / boxWidth) * 100}%`,
+    top: `${(point.y / boxHeight) * 100}%`,
+  });
+  const peak = max > 0 ? points[values.indexOf(max)] : null;
+  // The mark on the last point covers the dot there.
+  const top = endMark && peak === end ? null : peak;
 
   return (
     <div className={`relative w-full ${className}`} style={{ aspectRatio: `${boxWidth} / ${boxHeight}` }}>
@@ -86,8 +95,13 @@ export function InkCurve({ values, width = 150, height = 60, arrow = false, clas
       {top && (
         <span
           className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-current bg-page"
-          style={{ left: `${((top.x + 6) / boxWidth) * 100}%`, top: `${(top.y / boxHeight) * 100}%` }}
+          style={place(top)}
         />
+      )}
+      {endMark && end && (
+        <span className="absolute -translate-x-1/2 -translate-y-1/2" style={place(end)}>
+          {endMark}
+        </span>
       )}
     </div>
   );

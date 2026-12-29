@@ -1,3 +1,4 @@
+import { Buddy, type Colors } from "@/components/square-face";
 import { type CardId, dayLevel, filledCells, isAwake, isBest, monthHeights, snakePath } from "@/lib/wrapped-cards";
 import type { Wrapped } from "@/lib/wrapped";
 
@@ -8,42 +9,6 @@ import type { Wrapped } from "@/lib/wrapped";
 
 const CELL = 30;
 const SIZE = 26;
-
-type Mood = "happy" | "asleep" | "wow" | "smug";
-/** `ink` draws and `paper` is what's behind it. Both are CSS colors. */
-type Colors = { ink: string; paper: string };
-
-/** The character: a solid square with a face, `size` units wide. */
-export function Buddy({ x, y, size, mood, ink, paper }: { x: number; y: number; size: number; mood: Mood } & Colors) {
-  const line = { fill: "none", stroke: paper, strokeWidth: 1.6, strokeLinecap: "round" as const };
-  return (
-    <g transform={`translate(${x} ${y}) scale(${size / 26})`}>
-      <g className="wrapped-buddy">
-        <rect width={26} height={26} rx={6} fill={ink} />
-        {mood === "asleep" && <path d="M6 12q2 2 4 0M16 12q2 2 4 0M12 17h2" {...line} />}
-        {mood === "smug" && (
-          <g>
-            <path d="M5.5 10h5M15.5 10h5M10 17.5q4 1.5 7-1.5" {...line} />
-            <circle cx={9} cy={11.8} r={1.5} fill={paper} />
-            <circle cx={19} cy={11.8} r={1.5} fill={paper} />
-          </g>
-        )}
-        {(mood === "happy" || mood === "wow") && (
-          <>
-            <circle cx={8} cy={11} r={mood === "wow" ? 2.4 : 1.8} fill={paper} />
-            <circle cx={18} cy={11} r={mood === "wow" ? 2.4 : 1.8} fill={paper} />
-            {mood === "wow" ? (
-              <ellipse cx={13} cy={18} rx={1.8} ry={2.4} fill={paper} />
-            ) : (
-              <path d="M10 15.5q3 3 6 0" {...line} />
-            )}
-            <path d="M4 15.5h2M20 15.5h2" {...line} strokeWidth={1.2} opacity={0.6} />
-          </>
-        )}
-      </g>
-    </g>
-  );
-}
 
 /** One contribution square. Level 0 is empty, 1 to 3 get denser hatching, 4 is solid ink. */
 function Square({

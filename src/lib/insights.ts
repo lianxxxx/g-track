@@ -98,10 +98,10 @@ export function summarizePeriod<T extends WindowEvent>(
   return {
     events: inWindow,
     total: inWindow.length,
-    byType: activityType.enumValues.map((type) => ({
-      label: typeLabels[type],
-      count: count(type),
-    })),
+    /** Only the types with something in them: a list of empty bars says nothing. */
+    byType: activityType.enumValues
+      .map((type) => ({ label: typeLabels[type], count: count(type) }))
+      .filter((row) => row.count > 0),
     repos: countRepos(inWindow).slice(0, TOP_REPOS),
     roast: roastFor(period.key, count, inWindow.length),
   };

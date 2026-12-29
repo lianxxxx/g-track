@@ -32,18 +32,38 @@ function winner(values: number[]) {
   return top > 0 && index === values.lastIndexOf(top) ? index : -1;
 }
 
-/** Years with at least one contribution, newest first. */
-export function wrappedYears(days: Day[]) {
+/** A finished year needs this many days covered, or its Wrapped is about a few days in December. */
+const MIN_PAST_DAYS = 30;
+
+/**
+ * Years with at least one contribution, newest first. GitHub only goes a year back, so someone new
+ * can have the last few days of the year before: finished years that short are left out.
+ */
+export function wrappedYears(days: Day[], now = new Date()) {
   const years = new Set(days.filter(({ count }) => count > 0).map(({ day }) => Number(day.slice(0, 4))));
-  return [...years].sort((a, b) => b - a);
+  return [...years]
+    .filter((year) => {
+      if (year >= now.getUTCFullYear()) return true;
+      const lastStart = toDay(Date.UTC(year + 1, 0, 1) - MIN_PAST_DAYS * DAY_MS);
+      return days.some(({ day }) => day.startsWith(`${year}-`) && day <= lastStart);
+    })
+    .sort((a, b) => b - a);
+}
+
+/** The year people want a recap of: last year through January, then the current one. */
+export function recapYear(now = new Date()) {
+  return now.getUTCMonth() === 0 ? now.getUTCFullYear() - 1 : now.getUTCFullYear();
 }
 
 /**
- * The year to show for a `?year=` value. Without one it's the newest year with data, so last
- * year stays up until the new one has something in it. Null for a year there is nothing for.
+ * The year to show for a `?year=` value. Without one it's the recap year, or the newest year with
+ * data when that one is empty. Null for a year there is nothing for.
  */
 export function pickYear(value: string | string[] | undefined, years: number[], now = new Date()) {
-  if (value === undefined) return years[0] ?? now.getUTCFullYear();
+  if (value === undefined) {
+    const recap = recapYear(now);
+    return years.includes(recap) ? recap : (years[0] ?? now.getUTCFullYear());
+  }
   return years.find((year) => String(year) === value) ?? null;
 }
 

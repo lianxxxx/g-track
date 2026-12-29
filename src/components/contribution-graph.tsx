@@ -1,12 +1,5 @@
+import { type Mood, SquareFace } from "@/components/square-face";
 import { inkCell } from "@/components/stat-charts";
-import { Buddy } from "@/components/wrapped-art";
-
-const WEEKS = 53;
-const DAYS = 7;
-
-/* Calendar year 2026, padded to whole weeks: Sunday Dec 28 2025 to Saturday Jan 2 2027,
-   so row 0 is Sunday. A fixed window keeps SSR and client identical. */
-const WINDOW_START = Date.UTC(2025, 11, 28);
 
 /** Deterministic PRNG so the server and client render identical cells. */
 export function mulberry32(seed: number) {
@@ -20,74 +13,84 @@ export function mulberry32(seed: number) {
   };
 }
 
-const DAY_MS = 86_400_000;
+/* "g-track" in contribution squares. The g's tail reaches down into the ground. */
+const word = [
+  ".........#...............#..",
+  ".###....###.#.#..###..##.#.#",
+  "#..#.....#..##..#..#.#...##.",
+  "#..#.##..#..#...#..#.#...##.",
+  ".###.....##.#....###..##.#.#",
+  "...#........................",
+  "###.........................",
+];
 
-/** Grid index of a UTC date inside the window (column-major: week, then weekday). */
-function dayIndex(year: number, month: number, day: number) {
-  return Math.round((Date.UTC(year, month, day) - WINDOW_START) / DAY_MS);
-}
+const ROWS = 8;
+/** Rows of squares under the whole thing, for the word to stand on. */
+const GROUND = 3;
 
-/* The data tells a story: a slow January, a spring push, a summer break, a strong finish. */
-function density(week: number) {
-  if (week < 5) return 0.3;
-  if (week < 18) return 0.65;
-  if (week < 27) return 0.4;
-  if (week < 40) return 0.55;
-  return 0.75;
-}
+/* How many squares are stacked in each column beside the word. */
+const leftStacks = [3, 4, 6, 6, 4, 5, 3];
+const rightStacks = [4, 5, 4, 7, 7, 5, 3];
+const stacks = [...leftStacks, ...Array.from(word[0], () => GROUND), ...rightStacks];
+const wordStart = leftStacks.length;
+/** Stacks left out on phones, so there's room for the rest. What stays still goes up and down again. */
+const notOnPhones = new Set([0, 5, 6, 36, 37, 41]);
 
-const yearStart = dayIndex(2026, 0, 1);
-const yearEnd = dayIndex(2026, 11, 31);
-const breakStart = dayIndex(2026, 6, 12);
-const breakEnd = dayIndex(2026, 7, 1);
-const crunchDay = dayIndex(2026, 2, 14);
-const lastDay = dayIndex(2026, 11, 18);
+/* A few squares of the stacks and the ground have a face, as "column,row", each in another mood.
+   Kept off the row right under the letters, where a solid square would look like part of the word. */
+const faces = new Map<string, Mood>([
+  ["1,6", "happy"],
+  ["3,3", "wow"],
+  ["15,6", "asleep"],
+  ["21,7", "wink"],
+  ["30,6", "love"],
+  ["36,6", "smug"],
+  ["39,3", "cool"],
+]);
+
+/* The hatching of `inkCell` is spaced for bigger squares: at 6px only its corners would show. These
+   redraw it for phones, one line through the middle and a dense one, with a thinner outline. */
+const phoneCell = [
+  "",
+  "max-sm:border-[0.7px]",
+  "max-sm:border-[0.7px] max-sm:bg-[linear-gradient(135deg,transparent_calc(50%-0.4px),var(--brand-400)_calc(50%-0.4px)_calc(50%+0.4px),transparent_calc(50%+0.4px))]",
+  "max-sm:border-[0.7px] max-sm:bg-[repeating-linear-gradient(135deg,var(--brand-50)_0_0.8px,transparent_0.8px_1.9px)]",
+];
 
 const rand = mulberry32(20260825);
 
-/* -1 marks the padding days outside 2026, rendered as empty slots. */
-const levels: number[] = Array.from({ length: WEEKS * DAYS }, (_, index) => {
-  const active = rand() < density(Math.floor(index / DAYS));
-  const r = rand();
-  if (index < yearStart || index > yearEnd) return -1;
-  if (index >= breakStart && index <= breakEnd) return 0;
-  if (index === crunchDay || index === lastDay) return 4;
-  if (!active) return 0;
-  if (r < 0.45) return 1;
-  if (r < 0.75) return 2;
-  if (r < 0.93) return 3;
-  return 4;
-});
+/* Column by column, like GitHub's graph. The letters are the only green and the faces the only
+   solid ink, so the word is easy to read. No level means there's only sky. */
+const cells = stacks.flatMap((height, column) =>
+  Array.from({ length: ROWS }, (_, row) => {
+    const r = rand();
+    const letterColumn = column - wordStart;
+    const isBesideWord = letterColumn < 0 || letterColumn >= word[0].length;
+    const isLetter = word[row]?.[letterColumn] === "#";
+    const isStack = row >= ROWS - height;
+    const level = !isStack ? null : r < 0.4 ? 1 : r < 0.85 || !isBesideWord ? 2 : 3;
+    const mood = faces.get(`${column},${row}`);
+    const look = isLetter ? "bg-accent-primary" : level === null || mood ? "" : `${inkCell[level]} ${phoneCell[level]}`;
+    return { look, mood, onPhones: !notOnPhones.has(column) };
+  }),
+);
 
-/* Phones show only the second half of the year (from early July) so each cell is big enough
-   for the outlines and hatching; at 53 weeks they shrink to ~5px and read as rings. */
-const MOBILE_WEEKS = 26;
-const mobileStart = WEEKS - MOBILE_WEEKS;
-
-const columns = "grid-cols-[repeat(26,minmax(0,1fr))] sm:grid-cols-[repeat(53,minmax(0,1fr))]";
-const cellGap = "gap-[3px] md:gap-1";
-
-/** The character from the Wrapped cards at the size of one square, for the landing page. */
-export function SquareFace({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 26 26" aria-hidden className={className}>
-      <Buddy x={0} y={0} size={26} mood="happy" ink="var(--brand-50)" paper="var(--page)" />
-    </svg>
-  );
-}
-
-/** Decorative hero graph: a year of activity with a shape to it, no axis labels. The last busy day has a face. */
+/** Decorative hero art: a skyline of contribution squares with "g-track" in the middle. On phones it
+ *  gets 286px, which makes every square exactly 6px, with smaller corners so they don't turn round. */
 export function ContributionGraph() {
   return (
-    <div aria-hidden className={`grid w-full grid-flow-col grid-rows-7 ${columns} ${cellGap}`}>
-      {levels.map((level, index) => (
+    <div
+      aria-hidden
+      className="grid w-full grid-flow-col grid-cols-[repeat(36,minmax(0,1fr))] grid-rows-8 gap-[2px] sm:gap-[3px] sm:grid-cols-[repeat(42,minmax(0,1fr))] md:gap-1"
+    >
+      {cells.map(({ look, mood, onPhones }, index) => (
         <span
           key={index}
-          className={`relative aspect-square rounded-[3px] ${level < 0 ? "" : inkCell[level]} ${
-            index < mobileStart * DAYS ? "hidden sm:block" : ""
+          className={`relative aspect-square rounded-[1.5px] sm:rounded-[3px] ${look} ${
+            onPhones ? "" : "hidden sm:block"
           }`}
         >
-          {index === lastDay && <SquareFace className="absolute inset-0 h-full w-full" />}
+          {mood && <SquareFace mood={mood} className="absolute inset-0 h-full w-full" />}
         </span>
       ))}
     </div>

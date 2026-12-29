@@ -7,7 +7,7 @@ import { eventWindow, pickYear, summarizeYear, wrappedYears } from "@/lib/wrappe
 
 /**
  * Everything the Wrapped page and its share image show for one year. `requestedYear` is the raw
- * `?year=` value; without one it's the newest year with data. Null for a year with no data.
+ * `?year=` value; see `pickYear` for the default. Null for a year with no data.
  */
 export async function getYearWrapped(userId: string, requestedYear?: string | string[]) {
   const now = new Date();
@@ -21,7 +21,7 @@ export async function getYearWrapped(userId: string, requestedYear?: string | st
       .where(eq(contributionDays.userId, userId)),
   ]);
 
-  const years = wrappedYears(days);
+  const years = wrappedYears(days, now);
   const year = pickYear(requestedYear, years, now);
   if (year === null) return null;
 

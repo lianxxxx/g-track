@@ -31,6 +31,12 @@ test("only events inside the window count", () => {
   assert.equal(total, 2);
 });
 
+test("types without events are left out", () => {
+  const { byType } = summarizePeriod(periods[1], [event(1), event(2), { ...event(3), type: "review" as const }], now);
+  assert.deepEqual(byType, [{ label: "Commits", count: 2 }, { label: "Reviews", count: 1 }]);
+  assert.deepEqual(summarizePeriod(periods[1], [], now).byType, []);
+});
+
 test("an unknown period falls back to the week", () => {
   assert.equal(parsePeriod("day").key, "day");
   assert.equal(parsePeriod("nope").key, "week");

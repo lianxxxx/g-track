@@ -21,6 +21,7 @@ import { DashboardWeek } from "@/components/dashboard-week";
 import { PeriodMenu } from "@/components/period-menu";
 import { InkCurve } from "@/components/stat-charts";
 import { ScrollToHash } from "@/components/scroll-to-hash";
+import { type Mood, SquareFace } from "@/components/square-face";
 import { SyncButton } from "@/components/sync-button";
 import { getActivityOverview } from "@/db/queries/activity";
 import { getProfile } from "@/db/queries/profile";
@@ -42,12 +43,12 @@ const DAY_MS = 86_400_000;
 const RECENT_EVENTS = 15;
 
 /** A little roast about how stale the board is, in the same voice as the home page recap. */
-function syncQuip(lastSyncedAt: Date) {
+function syncQuip(lastSyncedAt: Date): { quip: string; mood: Mood } {
   const age = Date.now() - lastSyncedAt.getTime();
-  if (age < DAY_MS / 24) return "Fresh. Go touch grass.";
-  if (age < DAY_MS) return "Still warm.";
-  if (age < 7 * DAY_MS) return "Close enough.";
-  return "The board misses you.";
+  if (age < DAY_MS / 24) return { quip: "Fresh. Go touch grass.", mood: "cool" };
+  if (age < DAY_MS) return { quip: "Still warm.", mood: "happy" };
+  if (age < 7 * DAY_MS) return { quip: "Close enough.", mood: "smug" };
+  return { quip: "The board misses you.", mood: "asleep" };
 }
 
 /** Events per hour (a 1-day window) or per day, oldest first, for the hero's ink line. */
@@ -90,6 +91,8 @@ export default async function DashboardPage({
     .map((event) => event.occurredAt.toISOString());
 
   const heroLine = bucketize(insights.events, period.days);
+  const streakMood: Mood = streak >= 7 ? "love" : streak > 0 ? "happy" : "asleep";
+  const synced = integration?.lastSyncedAt ? syncQuip(integration.lastSyncedAt) : null;
 
   const trendLine =
     monthTrend.percent === null
@@ -137,10 +140,10 @@ export default async function DashboardPage({
                     Hi, <span className="italic">{firstName}!</span>
                   </h1>
                   <p className="mt-1 text-sm text-brand-300">
-                    {integration?.lastSyncedAt ? (
+                    {integration?.lastSyncedAt && synced ? (
                       <>
-                        Synced {timeAgo(integration.lastSyncedAt)}.{" "}
-                        {syncQuip(integration.lastSyncedAt)}
+                        Synced {timeAgo(integration.lastSyncedAt)}. {synced.quip}
+                        <SquareFace mood={synced.mood} className="ml-1.5 inline-block h-4 w-4 align-[-3px]" />
                       </>
                     ) : (
                       "Pull your GitHub activity and the board fills up."
@@ -191,14 +194,24 @@ export default async function DashboardPage({
 
                 {insights.total > 0 && (
                   <div aria-hidden className="text-brand-50">
-                    <InkCurve values={heroLine} width={300} height={60} className="h-24" />
+                    <InkCurve
+                      values={heroLine}
+                      width={300}
+                      height={60}
+                      className="h-24"
+                      end={<SquareFace mood={streakMood} className="h-5 w-5" />}
+                    />
                   </div>
                 )}
               </div>
             )}
 
             {hasSynced && (
-              <DashboardWeek events={windowed} weeklyGoal={profile?.weeklyGoal ?? null} />
+              <DashboardWeek
+                events={windowed}
+                weeklyGoal={profile?.weeklyGoal ?? null}
+                showCount={period.key !== "week"}
+              />
             )}
           </section>
 
@@ -287,6 +300,7 @@ export default async function DashboardPage({
               <p className="mt-6 text-xs text-brand-400">
                 Contributions and streaks cover your full GitHub year. Everything else uses your
                 public GitHub events from the last 90 days.
+                <SquareFace mood="asleep" className="ml-1.5 inline-block h-3.5 w-3.5 align-[-3px] opacity-60" />
               </p>
             </>
           )}
