@@ -1,28 +1,22 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import {
-  FiActivity,
   FiAlertCircle,
-  FiAward,
-  FiCalendar,
-  FiCheckCircle,
   FiDownload,
   FiEye,
   FiFolder,
   FiFolderPlus,
   FiGitCommit,
   FiGitPullRequest,
-  FiSun,
-  FiZap,
 } from "react-icons/fi";
 
 import { PeriodMenu } from "@/components/period-menu";
 import { SyncButton } from "@/components/sync-button";
+import { WrappedCards } from "@/components/wrapped-cards";
 import { MonthChart, type WrappedFact, WrappedFacts } from "@/components/wrapped-parts";
+import { getProfile } from "@/db/queries/profile";
 import { getYearWrapped } from "@/db/queries/wrapped";
 import { getSession } from "@/lib/auth";
-import { plural } from "@/lib/format";
-import { coverage, formatDay } from "@/lib/wrapped";
 
 export const metadata: Metadata = {
   title: "Wrapped",
@@ -33,45 +27,13 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
   if (!session) redirect("/login?next=wrapped");
 
   const { user } = session;
-  const wrapped = await getYearWrapped(user.id, (await searchParams).year);
+  const { year: requestedYear } = await searchParams;
+  const [wrapped, profile] = await Promise.all([
+    getYearWrapped(user.id, requestedYear),
+    getProfile(user.id),
+  ]);
   if (!wrapped) notFound();
   const { year, isOver } = wrapped;
-
-  const yearFacts: WrappedFact[] = [
-    {
-      icon: FiActivity,
-      label: "Contributions",
-      value: `${wrapped.total.toLocaleString("en-US")} ${coverage(wrapped)}`,
-    },
-    {
-      icon: FiCheckCircle,
-      label: "Active days",
-      value: `${wrapped.activeDays} out of ${wrapped.daysSoFar}`,
-    },
-    {
-      icon: FiZap,
-      label: "Longest streak",
-      value: `${plural(wrapped.longestStreak, "day")} in a row`,
-    },
-  ];
-  if (wrapped.busiestMonth) {
-    const peak = Math.max(...wrapped.months.map((month) => month.count));
-    yearFacts.push({
-      icon: FiCalendar,
-      label: "Busiest month",
-      value: `${wrapped.busiestMonth}, with ${peak.toLocaleString("en-US")}`,
-    });
-  }
-  if (wrapped.busiestWeekday) {
-    yearFacts.push({ icon: FiSun, label: "Best weekday", value: wrapped.busiestWeekday });
-  }
-  if (wrapped.topDay) {
-    yearFacts.push({
-      icon: FiAward,
-      label: "Biggest day",
-      value: `${formatDay(wrapped.topDay.day)}, with ${wrapped.topDay.count.toLocaleString("en-US")}`,
-    });
-  }
 
   const [firstRepo, ...otherRepos] = wrapped.topRepos;
   const { commits, prs, reviews, issues } = wrapped.mix;
@@ -100,9 +62,11 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
             Your {year} on <span className="italic">GitHub</span>
           </h1>
           <p className="mt-2 max-w-xl text-balance text-brand-300">
-            {wrapped.hasSynced
-              ? wrapped.roast
-              : "Sync your GitHub first, then come back for the recap."}
+            {!wrapped.hasSynced
+              ? "Sync your GitHub first, then come back for the recap."
+              : wrapped.total > 0
+                ? "Swipe through it. The last card has opinions."
+                : "Nothing to swipe through yet, but there is one opinion."}
           </p>
         </div>
         {wrapped.years.length > 0 && (
@@ -116,12 +80,19 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
               />
             )}
             <a
-              href={`/dashboard/wrapped/image?year=${year}&download=1`}
-              download={`g-track-wrapped-${year}.png`}
+              href={`/dashboard/wrapped/image?year=${year}`}
+              download={`g-track-wrapped-${year}.jpg`}
               className="inline-flex h-10 items-center gap-2 rounded-btn bg-accent-primary px-4.5 text-sm font-medium text-brand-950 transition-colors hover:bg-accent-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary"
             >
               <FiDownload className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-              Download image
+              Save picture
+            </a>
+            <a
+              href={`/dashboard/wrapped/image?year=${year}&format=pdf`}
+              download={`g-track-wrapped-${year}.pdf`}
+              className="inline-flex h-10 items-center rounded-item border border-glass-border bg-glass px-3.5 text-sm text-brand-100 transition-colors hover:border-brand-600 focus-visible:outline-2 focus-visible:outline-accent-primary"
+            >
+              Save PDF
             </a>
           </div>
         )}
@@ -140,9 +111,9 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
         </div>
       ) : (
         <>
-          <section aria-label={isOver ? `${year}` : `${year} so far`} className="mt-10">
-            <WrappedFacts label="Highlights" facts={yearFacts} className="grid sm:grid-cols-2" />
-          </section>
+          <div className="mt-8">
+            <WrappedCards wrapped={wrapped} login={profile?.githubLogin} />
+          </div>
 
           <section aria-labelledby="months-heading" className="mt-14">
             <h2 id="months-heading" className="font-heading text-lg font-medium text-brand-50">

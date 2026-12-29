@@ -160,6 +160,38 @@
   mix-blend-mode: normal;
 }
 
+/* Wrapped story cards (see src/components/wrapped-story.tsx). Room on both sides lets the first and
+   last card reach the middle, and the character hops when its card gets there. */
+.wrapped-track {
+  scrollbar-width: none;
+}
+.wrapped-track::before,
+.wrapped-track::after {
+  content: "";
+  flex: 0 0 max(0px, 50% - min(36vw, 8.75rem) - 1rem);
+}
+.wrapped-track::after {
+  flex-basis: max(0px, 50% - min(41vw, 10rem) - 1rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-current="true"] .wrapped-buddy {
+    animation: buddy-hop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes buddy-hop {
+  25% {
+    transform: scale(1.08, 0.88);
+  }
+  55% {
+    transform: translateY(-14%) scale(0.96, 1.05);
+  }
+  80% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
 @layer base {
   :root {
     scrollbar-color: var(--color-brand-700) transparent;

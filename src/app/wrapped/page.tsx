@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  FiActivity,
-  FiAward,
-  FiCalendar,
-  FiCheckCircle,
-  FiGithub,
-  FiLock,
-  FiSun,
-  FiZap,
-} from "react-icons/fi";
+import { FiGithub, FiLock } from "react-icons/fi";
 
 import { CtaSection } from "@/components/cta-section";
 import { type Faq, FaqList, faqJsonLd } from "@/components/faq-section";
 import { PublicPageHeader } from "@/components/public-page-header";
 import { SiteFooter } from "@/components/site-footer";
-import { MonthChart, WrappedFacts } from "@/components/wrapped-parts";
+import { WrappedCards } from "@/components/wrapped-cards";
 import { site } from "@/lib/site";
+import { sampleWrapped } from "@/lib/wrapped-sample";
 
 /* Public, indexable page for "github wrapped" searches. The real Wrapped lives behind sign-in
    at /dashboard/wrapped. Rebuilt daily so the year in the title rolls over on its own. */
@@ -36,22 +28,6 @@ export function generateMetadata(): Metadata {
     twitter: { card: "summary_large_image", title, description },
   };
 }
-
-/* Made-up numbers, only here to show what a Wrapped looks like. */
-const sampleFacts = [
-  { icon: FiActivity, label: "Contributions", value: "1,284 since January 1" },
-  { icon: FiCheckCircle, label: "Active days", value: "212 out of 341" },
-  { icon: FiZap, label: "Longest streak", value: "23 days in a row" },
-  { icon: FiCalendar, label: "Busiest month", value: "October, with 186" },
-  { icon: FiSun, label: "Best weekday", value: "Tuesday" },
-  { icon: FiAward, label: "Biggest day", value: "March 14, with 41" },
-];
-
-const sampleMonths = [
-  ["Jan", 64], ["Feb", 88], ["Mar", 131], ["Apr", 97], ["May", 72], ["Jun", 118],
-  ["Jul", 104], ["Aug", 139], ["Sep", 121], ["Oct", 186], ["Nov", 112], ["Dec", 52],
-] as const;
-const sampleChart = sampleMonths.map(([month, count]) => ({ month, count }));
 
 /** Each answer works on its own, since search and AI tools quote them without the question. */
 function wrappedFaqs(year: number): Faq[] {
@@ -123,11 +99,11 @@ export default function WrappedLandingPage() {
               What a Wrapped looks like
             </h2>
 
-            <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
-              <WrappedFacts label="Highlights" facts={sampleFacts} />
-              <div className="flex flex-col">
-                <MonthChart months={sampleChart} className="min-h-44 flex-1" />
-              </div>
+            <p className="mt-3 text-center text-brand-300">
+              Swipe through a made-up year. Yours comes with your own numbers, and your own roast.
+            </p>
+            <div className="mt-8">
+              <WrappedCards wrapped={sampleWrapped(year)} login="your-username" />
             </div>
           </div>
         </section>

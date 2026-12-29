@@ -52,6 +52,20 @@ Icon on its own line, then a medium-weight title, then one muted line under it. 
 
 For a longer list of short answers (Wrapped), use the bordered rows from `WrappedFacts` in `src/components/wrapped-parts.tsx`: icon and label on the left, the value on the right. This is the one place where every item gets its own border.
 
+## Wrapped story cards
+
+Swipeable cards on `/dashboard/wrapped` and `/wrapped`: one fact each, the roast last, bigger, and in solid ink.
+
+- Everything is drawn from contribution squares on one 8 x 15 grid (`src/components/wrapped-art.tsx`). Squares that count something show the real number. This is the one place where a drawing can be just a picture (the house, the giant square).
+- The square with a face is one character, always solid ink. No color, and no props beyond what the fact needs.
+- Words are one sentence and one short line, at the top or the bottom.
+- One movement only: the character hops when its card arrives, and not with reduced motion.
+- A tie has no winner, so its card is left out.
+
+## Landing page
+
+Keep it quiet: no cards and no big drawings. The square with a face from the Wrapped cards shows up twice, small and still: as one day in the hero graph and in place of the icon for Wrapped.
+
 ## Bars
 
 Outlined and hatched (`inkHatch`), with solid ink for the peak or a finished goal. See `BarList` and `MonthChart`.

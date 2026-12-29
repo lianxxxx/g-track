@@ -9,8 +9,8 @@ export function StepList({ steps, className = "" }: { steps: Step[]; className?:
       {steps.map((step, index) => (
         <li key={step.title} className="relative flex gap-4 md:block">
           {/* Path to the next step: a plain line down on phones, and on desktop the same ink
-              zigzag as the bento's Thursday chart. The last step is filled in like
-              the recap timeline's latest node, since that's where you end up. */}
+              zigzag as the bento's Thursday chart. Only the last step is filled in, since that's
+              where you end up. */}
           {index < steps.length - 1 && (
             <>
               <span
@@ -36,13 +36,11 @@ export function StepList({ steps, className = "" }: { steps: Step[]; className?:
           )}
           <span
             aria-hidden
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border md:mx-auto ${
-              index === steps.length - 1
-                ? "border-brand-50 bg-brand-50 text-brand-950"
-                : "border-glass-border text-brand-300"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center md:mx-auto ${
+              index === steps.length - 1 ? "rounded-item bg-brand-50 text-brand-950" : "text-brand-300"
             }`}
           >
-            <step.icon className="h-4 w-4" strokeWidth={1.75} />
+            <step.icon className="h-5 w-5" strokeWidth={1.75} />
           </span>
           <div className="md:mt-6 md:text-center">
             <h3 className="pt-1 font-medium text-brand-50 md:pt-0">{step.title}</h3>
