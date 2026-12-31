@@ -3,37 +3,20 @@ import { test, type TestContext } from "node:test";
 
 import { Octokit } from "@octokit/rest";
 
-Object.assign(process.env, {
-  DATABASE_URL: "postgresql://test:test@db.example.test/test",
-  BETTER_AUTH_SECRET: "test-secret-test-secret",
-  BETTER_AUTH_URL: "http://localhost:3000",
-  GITHUB_CLIENT_ID: "test",
-  GITHUB_CLIENT_SECRET: "test",
-});
+import { fakeDatabase } from "./fake-database";
 
 const DATE = 1082;
 const INT = 23;
 
-/** Clock at New Year 2027 and a database that answers from `days`. Returns every query sent to it. */
-function fakeDatabase(t: TestContext, days: [string, string][] = []) {
-  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2027-01-01T00:00:00Z") });
-  const queries: { query: string; params: unknown[] }[] = [];
-  t.mock.method(globalThis, "fetch", async (_url: string, init: { body: string }) => {
-    const sent: (typeof queries)[number] = JSON.parse(init.body);
-    queries.push(sent);
-    const isDays = sent.query.startsWith("select") && sent.query.includes('from "contribution_days"');
-    const isClaim = sent.query.startsWith('insert into "integrations"') && sent.query.includes("returning");
-    const fields = isDays
-      ? [{ name: "day", dataTypeID: DATE }, { name: "count", dataTypeID: INT }]
-      : [{ name: "id", dataTypeID: 25 }];
-    const rows = isDays ? days : isClaim ? [["integration"]] : [];
-    return Response.json({ command: "", rowCount: rows.length, rows, fields });
+/** New Year 2027, and a database that holds `days`. */
+const atNewYear = (t: TestContext, days: [string, string][] = []) =>
+  fakeDatabase(t, "2027-01-01T00:00:00Z", ({ query }) => {
+    if (query.startsWith("select") && query.includes('from "contribution_days"')) return { rows: days, types: [DATE, INT] };
+    if (query.startsWith('insert into "integrations"') && query.includes("returning")) return { rows: [["integration"]] };
   });
-  return queries;
-}
 
 test("a sync in 2027 updates the days it brings and never deletes older ones", async (t) => {
-  const queries = fakeDatabase(t);
+  const queries = atNewYear(t);
   const { syncGitHubUser } = await import("@/lib/sync");
   const contributionDays = [
     { date: "2026-12-31", contributionCount: 9 },
@@ -63,7 +46,7 @@ test("a sync in 2027 updates the days it brings and never deletes older ones", a
 });
 
 test("the stored 2026 opens by default at New Year, and years with no data are refused", async (t) => {
-  fakeDatabase(t, [["2026-01-01", "4"], ["2026-12-31", "6"]]);
+  atNewYear(t, [["2026-01-01", "4"], ["2026-12-31", "6"]]);
   const { getYearWrapped } = await import("@/db/queries/wrapped");
 
   const wrapped = await getYearWrapped("me");
