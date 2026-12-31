@@ -43,9 +43,10 @@ test("one user failing doesn't stop the rest, and anyone fresh or already syncin
   ]);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { synced: 0, skipped: 2, failed: 2 });
-  // The one who never synced goes first.
-  assert.deepEqual(logged.mock.calls.map(({ arguments: [message] }) => message), [
-    "Cron sync failed for user never:",
-    "Cron sync failed for user no-token:",
+  // The one who never synced goes first, and the missing token is the only thing that went wrong.
+  const reason = "Error: No usable GitHub access token stored";
+  assert.deepEqual(logged.mock.calls.map((call) => call.arguments), [
+    ["Cron sync failed for user never:", reason],
+    ["Cron sync failed for user no-token:", reason],
   ]);
 });
