@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { Octokit } from "@octokit/rest";
 
-import { fetchRecentActivity } from "@/lib/github/activity";
+import { fetchRecentActivity, normalizeEvent } from "@/lib/github/activity";
 import { describeError, GitHubAccessError, needsGitHubSignIn } from "@/lib/github/errors";
 
 const commit = (sha: string, login: string) => ({
@@ -76,4 +76,29 @@ test("stored reasons never carry a failed query's values", () => {
   const cause = new Error("connection refused");
   const failed = new Error("Failed query: insert ... params: secret title", { cause });
   assert.equal(describeError(failed), "Error: connection refused");
+});
+
+/** A public event the way GitHub sends it now: a pull request has a number, but no title or link. */
+const event = (type: string, payload: object) =>
+  ({
+    id: "9",
+    type,
+    created_at: "2026-12-24T02:00:00Z",
+    repo: { id: 7, name: "me/app" },
+    payload,
+  }) as unknown as Parameters<typeof normalizeEvent>[0];
+const slimPullRequest = { url: "https://api.github.com/repos/me/app/pulls/12", id: 1, number: 12 };
+
+test("opened and merged pull requests count, even without a title or link", () => {
+  const typeOf = (action: string, extra = {}) =>
+    normalizeEvent(event("PullRequestEvent", { action, pull_request: { ...slimPullRequest, ...extra } }))[0]?.type;
+  assert.equal(typeOf("opened"), "pr_opened");
+  assert.equal(typeOf("merged"), "pr_merged");
+  assert.equal(typeOf("closed", { merged: true }), "pr_merged");
+  assert.equal(typeOf("closed"), undefined);
+  assert.equal(typeOf("labeled"), undefined);
+
+  const [opened] = normalizeEvent(event("PullRequestEvent", { action: "opened", pull_request: slimPullRequest }));
+  assert.equal(opened.title, "Pull request #12");
+  assert.equal(opened.url, "https://github.com/me/app/pull/12");
 });

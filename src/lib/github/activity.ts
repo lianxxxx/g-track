@@ -25,10 +25,10 @@ const EMPTY_SHA = "0".repeat(40);
 const PUSH_CONCURRENCY = 8;
 
 /**
- * The payload fields we read. Octokit's generated types follow GitHub's docs,
- * which describe less than the API returns: pull-request-minimal has no title,
- * html_url or merged. Validating the few fields we consume beats casting past
- * the types.
+ * The payload fields we read, validated because Octokit's generated types don't
+ * always match what the API returns. Pull requests come with little more than
+ * their number: GitHub stopped sending the title, html_url and merged, so those
+ * are optional here.
  */
 const pushPayload = z.object({
   before: z.string(),
@@ -38,8 +38,9 @@ const pushPayload = z.object({
 const pullRequestPayload = z.object({
   action: z.string(),
   pull_request: z.object({
-    title: z.string(),
-    html_url: z.string(),
+    number: z.number(),
+    title: z.string().nullish(),
+    html_url: z.string().nullish(),
     merged: z.boolean().nullish(),
   }),
 });
@@ -94,7 +95,7 @@ export function normalizeEvent(event: GitHubEvent): NormalizedEvent[] {
       const type: ActivityType | null =
         action === "opened"
           ? "pr_opened"
-          : action === "closed" && pullRequest.merged
+          : action === "merged" || (action === "closed" && pullRequest.merged)
             ? "pr_merged"
             : null;
       if (!type) return [];
@@ -103,8 +104,8 @@ export function normalizeEvent(event: GitHubEvent): NormalizedEvent[] {
         {
           ...base,
           type,
-          title: pullRequest.title,
-          url: pullRequest.html_url,
+          title: pullRequest.title ?? `Pull request #${pullRequest.number}`,
+          url: pullRequest.html_url ?? `https://github.com/${repo.fullName}/pull/${pullRequest.number}`,
           externalId: event.id,
         },
       ];
