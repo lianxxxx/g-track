@@ -26,7 +26,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Neon PostgreSQL · Drizzle
 | GitHub integration | `src/lib/github*` | Octokit client, fetching activity, mapping GitHub payloads → `activity_events`. The only place that knows GitHub API shapes. |
 | Sync | `src/lib/sync.ts`, `src/app/api/sync`, `src/app/api/cron/sync` | `syncGitHubUser` orchestrates fetch → normalize → store: the contribution calendar into `contribution_days`, events into `activity_events` (pruning rebased commit copies), then updates sync state. `claimSync` lets one sync per user run at a time, with a one minute cooldown after it. Called by the Sync button (`POST /api/sync`, session token) and a daily Vercel Cron (`GET /api/cron/sync`, `CRON_SECRET`, token looked up by user id through Better Auth). |
 | Database | `src/db/` | Drizzle schema, migrations, query functions. The only layer that touches the database. |
-| Validation | Zod at boundaries | Route bodies, env vars, any untrusted input. GitHub responses use Octokit's types, not re-validation. |
+| Validation | Zod at boundaries | Route bodies, env vars, any untrusted input. GitHub responses use Octokit's types, except the two that don't match them: event payloads and the GraphQL calendar. |
 
 ## Data flow
 
@@ -63,7 +63,7 @@ Dashboard (src/app + src/components)
 
 ## Sources
 
-- **Current:** GitHub only, through the Events API. It reaches back about 90 days and 300 events, so a sync is a rolling window rather than a full history. Event payloads no longer carry a push's commit list, so each push is expanded through the compare API (`before...head`) to get the individual commits.
+- **Current:** GitHub only, through the Events API. It reaches back about 90 days and 300 events, so a sync is a rolling window rather than a full history. Event payloads no longer carry a push's commit list, so each push is expanded through the compare API (`before...head`) to get the individual commits. Pull requests come without a title or link, so those are built from the repo and the number ("Pull request #12"), and a merge arrives as its own `merged` action.
 - **Contribution calendar:** fetched through the GraphQL API (`viewer.contributionsCollection.contributionCalendar`) on every sync. It works with the default `read:user` scope, so full-year history and private counts need no extra permissions. The response is Zod-validated because GraphQL has no generated types.
 - **Future (planned, not built):** local Git, Claude Code, Codex. They will eventually write to `activity_events` too, that is why the event model is normalized. Do **not** implement or abstract for them now: no provider interfaces, no source registries, no placeholder modules. The `source` column is the only concession.
 - **Local CLI:** a Node.js TypeScript CLI will be introduced only when local activity tracking is actually built. Nothing for it exists before then.
