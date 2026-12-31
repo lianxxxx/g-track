@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { FiArrowLeft, FiCalendar, FiExternalLink, FiLayers, FiList } from "react-icons/fi";
 import { z } from "zod";
 
@@ -12,9 +13,21 @@ import { getSession } from "@/lib/auth";
 import { plural } from "@/lib/format";
 import { periods, summarizePeriod } from "@/lib/insights";
 
-export const metadata: Metadata = {
-  title: "Repo",
-};
+type Props = { params: Promise<{ id: string }> };
+
+const repoId = z.uuid();
+
+/** The repo in the URL, or null when it isn't this user's. Cached, since the title and the page both ask. */
+const loadRepo = cache(async (userId: string, id: string) => {
+  const parsed = repoId.safeParse(id);
+  return parsed.success ? getRepoForUser(userId, parsed.data) : null;
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const session = await getSession();
+  const repo = session && (await loadRepo(session.user.id, (await params).id));
+  return { title: repo?.name ?? "Repo" };
+}
 
 /* Same hairline card as the dashboard. */
 const card = "rounded-card border border-glass-border";
@@ -43,17 +56,12 @@ function countByWeek(events: { occurredAt: Date }[]) {
   }));
 }
 
-const repoId = z.uuid();
-
-export default async function RepoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function RepoPage({ params }: Props) {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const parsed = repoId.safeParse((await params).id);
-  if (!parsed.success) notFound();
-
   const { user } = session;
-  const repo = await getRepoForUser(user.id, parsed.data);
+  const repo = await loadRepo(user.id, (await params).id);
   if (!repo) notFound();
 
   const events = await getRepoEvents(user.id, repo.id);
