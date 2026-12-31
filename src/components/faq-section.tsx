@@ -50,7 +50,7 @@ export const faqs: Faq[] = [
   {
     question: "What activity does g-track show?",
     answer:
-      "Your commits, pull requests, issues, and code reviews in public repos from about the last 90 days, each with a link. Your totals, streaks, and heatmap cover the whole past year, and private work counts there as a number.",
+      "Your commits, pull requests, issues, and code reviews in public repos from about the last 90 days, each with a link. Your totals, streaks, and heatmap cover the whole past year, and private work counts there as a number if your GitHub profile includes it.",
   },
   {
     question: "Do I need to install anything?",
