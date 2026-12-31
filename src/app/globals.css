@@ -31,18 +31,6 @@
   --glass: rgba(255, 255, 255, 0.05);
   --glass-border: rgba(255, 255, 255, 0.1);
 
-  /* GitHub event types (charts, chips, decorative tiles) */
-  --event-commit: #08a045;
-  --event-pr: #a371f7;
-  --event-branch: #58a6ff;
-  --event-star: #e3b341;
-  --event-review: #39d2c0;
-
-  /* Heatmap levels below the accent (level 0 is the empty cell) */
-  --heat-0: rgba(255, 255, 255, 0.05);
-  --heat-1: #0b3d22;
-  --heat-2: #0a6b33;
-
   /* Page canvas under the cards, plus the film grain laid over it */
   --page: #060a08;
   --grain-opacity: 0.035;
@@ -74,16 +62,6 @@
   --glass: rgba(255, 255, 255, 0.6);
   --glass-border: rgba(0, 0, 0, 0.08);
 
-  --event-commit: #05833a;
-  --event-pr: #8250df;
-  --event-branch: #0969da;
-  --event-star: #b8860b;
-  --event-review: #0f8f80;
-
-  --heat-0: rgba(0, 0, 0, 0.05);
-  --heat-1: #bde8cc;
-  --heat-2: #6fd097;
-
   /* Neutral near-white, no warmth. The texture is tiny scattered specks, like recycled paper: film
      grain covers everything and turns the white gray. */
   --page: #fefefe;
@@ -112,25 +90,12 @@
 
   --color-accent-primary: var(--accent-primary);
   --color-accent-primary-hover: var(--accent-primary-hover);
-  --color-accent-primary-soft: rgba(8, 160, 69, 0.12);
 
   /* State - validation/feedback only */
-  --color-state-success: #08a045;
   --color-state-error: #e5484d;
-  --color-state-warning: #f0b429;
 
   --color-glass: var(--glass);
   --color-glass-border: var(--glass-border);
-
-  --color-event-commit: var(--event-commit);
-  --color-event-pr: var(--event-pr);
-  --color-event-branch: var(--event-branch);
-  --color-event-star: var(--event-star);
-  --color-event-review: var(--event-review);
-
-  --color-heat-0: var(--heat-0);
-  --color-heat-1: var(--heat-1);
-  --color-heat-2: var(--heat-2);
 
   --color-page: var(--page);
 
@@ -140,7 +105,7 @@
   --radius-item: 0.5rem; /* nav items, secondary buttons, icon buttons */
   --radius-chip: 0.375rem; /* small badges and chips */
 
-  /* Motion (route loading state, see src/app/loading.tsx) */
+  /* Motion (first-load splash, see src/components/loading-screen.tsx) */
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes fade-up {
