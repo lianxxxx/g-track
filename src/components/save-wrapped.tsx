@@ -3,14 +3,13 @@
 import { type MouseEvent, useState } from "react";
 import { FiDownload } from "react-icons/fi";
 
+import { saveFile } from "@/lib/save-file";
+
 const files = {
   picture: { label: "Save picture", pending: "Making your picture...", query: "", extension: "jpg" },
   pdf: { label: "Save PDF", pending: "Making your PDF...", query: "&format=pdf", extension: "pdf" },
 };
 type FileKind = keyof typeof files;
-
-const saveFailed = "That didn't save. Try again in a moment.";
-const signedOut = "You got signed out. Sign in and try again.";
 
 /**
  * Saves one year's Wrapped as a picture or a PDF. Drawing it takes a few seconds, so the file is
@@ -27,25 +26,8 @@ export function SaveWrapped({ year }: { year: number }) {
     if (pending) return;
     setPending(kind);
     setMessage(null);
-
-    try {
-      const response = await fetch(href);
-      if (!response.ok) {
-        setMessage(response.status === 401 ? signedOut : saveFailed);
-        return;
-      }
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      link.click();
-      // Later, since some browsers only start reading it after the click.
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch {
-      setMessage(saveFailed);
-    } finally {
-      setPending(null);
-    }
+    setMessage(await saveFile(href, filename));
+    setPending(null);
   }
 
   function saveLink(kind: FileKind, className: string) {
