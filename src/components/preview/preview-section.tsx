@@ -15,7 +15,7 @@ const features = [
   {
     icon: FiActivity,
     title: "All your activity, counted",
-    body: "Commits, PRs, issues, and reviews, added up by day, week, and month.",
+    body: "Commits, PRs, issues, and reviews, added up over a day, a week, or 90 days.",
   },
   {
     icon: FiCalendar,
