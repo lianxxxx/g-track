@@ -11,6 +11,9 @@ const src = new URL("../src/", import.meta.url);
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // Next's package has no exports map, so Node needs the extension: "next/headers" is headers.js.
+    if (/^next\/\w+$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
+
     const isAlias = specifier.startsWith("@/");
     if (!isAlias && !specifier.startsWith(".")) return nextResolve(specifier, context);
 
