@@ -56,7 +56,7 @@ const issuesPayload = z.object({
 const reviewPayload = z.object({
   action: z.string(),
   review: z.object({ html_url: z.string() }),
-  pull_request: z.object({ title: z.string().nullish() }),
+  pull_request: z.object({ number: z.number(), title: z.string().nullish() }),
 });
 
 /** The Events API reports a repo as `{ id, name: "owner/repo" }`. */
@@ -138,13 +138,14 @@ export function normalizeEvent(event: GitHubEvent): NormalizedEvent[] {
     case "PullRequestReviewEvent": {
       const parsed = reviewPayload.safeParse(event.payload);
       if (!parsed.success || parsed.data.action !== "created") return [];
+      const { review, pull_request: pullRequest } = parsed.data;
 
       return [
         {
           ...base,
           type: "review" as const,
-          title: parsed.data.pull_request.title ?? null,
-          url: parsed.data.review.html_url,
+          title: pullRequest.title ?? `Pull request #${pullRequest.number}`,
+          url: review.html_url,
           externalId: event.id,
         },
       ];

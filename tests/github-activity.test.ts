@@ -102,3 +102,13 @@ test("opened and merged pull requests count, even without a title or link", () =
   assert.equal(opened.title, "Pull request #12");
   assert.equal(opened.url, "https://github.com/me/app/pull/12");
 });
+
+test("a review says which pull request it was on", () => {
+  const review = { html_url: "https://github.com/me/app/pull/12#pullrequestreview-1" };
+  const [normalized] = normalizeEvent(
+    event("PullRequestReviewEvent", { action: "created", review, pull_request: slimPullRequest }),
+  );
+  assert.equal(normalized.type, "review");
+  assert.equal(normalized.title, "Pull request #12");
+  assert.equal(normalized.url, review.html_url);
+});
