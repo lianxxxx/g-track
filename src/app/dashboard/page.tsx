@@ -114,7 +114,7 @@ export default async function DashboardPage({
     {
       icon: FiCalendar,
       title: busiestDay === "None" ? "No busiest day yet" : `${busiestDay}s are your busiest`,
-      line: "Your most active weekday this year.",
+      line: "Your most active weekday of the past year.",
     },
   ];
 

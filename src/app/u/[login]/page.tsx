@@ -56,7 +56,7 @@ export default async function PublicProfilePage({ params }: Params) {
     {
       icon: FiCalendar,
       title: busiestDay === "None" ? "No busiest day yet" : `${busiestDay}s are the busiest`,
-      line: "The most active weekday this year.",
+      line: "The most active weekday of the past year.",
     },
   ];
 
