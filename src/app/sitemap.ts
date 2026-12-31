@@ -12,9 +12,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const profiles = await listPublicProfiles();
 
   return [
-    { url: site.url, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
-    { url: `${site.url}/wrapped`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${site.url}/badge`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
+    // No lastModified on these: this file is rebuilt hourly, so it would always claim they just changed.
+    { url: site.url, changeFrequency: "monthly", priority: 1 },
+    { url: `${site.url}/wrapped`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${site.url}/badge`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${site.url}/privacy`, lastModified: new Date("2026-12-25"), changeFrequency: "yearly", priority: 0.3 },
     ...profiles.map((profile) => ({
       url: `${site.url}/u/${encodeURIComponent(profile.githubLogin)}`,
