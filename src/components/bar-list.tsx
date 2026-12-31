@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { inkHatch } from "@/components/stat-charts";
+import { shareOf } from "@/lib/format";
 
 /** `href` turns the label into a link, e.g. a repo name to its repo page. */
 type Row = { label: string; count: number; href?: string };
@@ -33,7 +34,7 @@ export function BarList({ rows, total, empty }: Props) {
               <span className="truncate text-brand-100">{row.label}</span>
             )}
             <span className="shrink-0 tabular-nums text-brand-400">
-              {total ? `${Math.round((row.count / total) * 100)}%` : row.count}
+              {total ? shareOf(row.count, total) : row.count}
             </span>
           </div>
           <div className="mt-2 h-3 rounded-[4px] border border-brand-700">

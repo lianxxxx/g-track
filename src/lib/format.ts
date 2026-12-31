@@ -24,3 +24,9 @@ export function timeAgo(date: Date, now = Date.now()) {
 
   return relative.format(seconds, "second");
 }
+
+/** "67%", and "<1%" for something that would round to nothing. */
+export function shareOf(count: number, total: number) {
+  const percent = Math.round((count / total) * 100);
+  return percent === 0 && count > 0 ? "<1%" : `${percent}%`;
+}
