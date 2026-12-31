@@ -22,7 +22,7 @@ export function PeriodMenu({
   options: Option[];
   current: string;
 }) {
-  const { open, setOpen, rootProps } = useMenu();
+  const { open, setOpen, close, rootProps } = useMenu();
   const selected = options.find((option) => option.key === current);
 
   return (
@@ -65,7 +65,7 @@ export function PeriodMenu({
                 scroll={false}
                 role="menuitem"
                 aria-current={isCurrent ? "true" : undefined}
-                onClick={() => setOpen(false)}
+                onClick={close}
                 className={`flex items-center justify-between gap-4 rounded-item px-3 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent-primary ${
                   isCurrent ? "text-brand-50" : "text-brand-300 hover:text-brand-50"
                 }`}

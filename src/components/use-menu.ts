@@ -3,10 +3,13 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 const items = (root: HTMLElement | null) =>
   Array.from(root?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
 
+const focusTrigger = (root: HTMLElement | null) => root?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
+
 /**
  * Open state and keyboard behavior for a dropdown menu. Spread `rootProps` on the element that
  * wraps both the trigger button and the menu. Opening moves focus to the first item, arrows,
- * Home and End move between items, and Escape closes and gives focus back to the trigger.
+ * Home and End move between items, and Escape closes and gives focus back to the trigger. `close`
+ * does the same, for an item that leaves you on the page.
  */
 export function useMenu() {
   const [open, setOpen] = useState(false);
@@ -25,7 +28,7 @@ export function useMenu() {
     const onEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
-      rootRef.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
+      focusTrigger(rootRef.current);
     };
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onEscape);
@@ -56,5 +59,10 @@ export function useMenu() {
     all[next]?.focus();
   }
 
-  return { open, setOpen, rootProps: { ref: rootRef, onKeyDown } };
+  function close() {
+    setOpen(false);
+    focusTrigger(rootRef.current);
+  }
+
+  return { open, setOpen, close, rootProps: { ref: rootRef, onKeyDown } };
 }
