@@ -5,8 +5,6 @@ import { FiGithub } from "react-icons/fi";
 
 import { authClient } from "@/lib/auth-client";
 
-/** Starts the GitHub OAuth flow. On success the browser leaves for GitHub, so
- *  the pending state only needs to cover the round trip to our own API. */
 type Props = {
   label: string;
   /** Where to land after signing in. */
@@ -15,6 +13,8 @@ type Props = {
   errorCallbackURL: string;
 };
 
+/** Starts the GitHub OAuth flow. On success the browser leaves for GitHub, so
+ *  the pending state only needs to cover the round trip to our own API. */
 export function GitHubSignInButton({ label, callbackURL, errorCallbackURL }: Props) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);

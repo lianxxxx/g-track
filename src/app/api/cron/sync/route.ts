@@ -9,8 +9,8 @@ import { syncGitHubUser } from "@/lib/sync";
 // One run syncs everyone in a row, so it gets the longest window Vercel allows.
 export const maxDuration = 300;
 
-// Stop starting new syncs after this, leaving room for one more to finish under maxDuration. A sync started at the budget edge can take up to 60s (the manual sync limit), so stop
-// starting new ones early enough that the last one finishes before maxDuration (300s).
+// No new syncs start after this. One can take about a minute (the manual sync's limit), so the last
+// one still finishes before maxDuration.
 const TIME_BUDGET_MS = 230_000;
 /** Anyone synced this recently (by hand or by the last run) is left alone. */
 const FRESH_MS = 12 * 60 * 60 * 1000;
