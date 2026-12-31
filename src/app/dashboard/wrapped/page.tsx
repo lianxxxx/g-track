@@ -79,7 +79,8 @@ export default async function WrappedPage({ searchParams }: PageProps<"/dashboar
                 current={`${year}`}
               />
             )}
-            <SaveWrapped year={year} />
+            {/* Keyed, so a message about one year doesn't stay when another is picked. */}
+            <SaveWrapped key={year} year={year} />
           </div>
         )}
       </div>
