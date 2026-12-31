@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FiArrowRight, FiGithub, FiX } from "react-icons/fi";
 
 import { ArtIcon } from "@/components/art-icon";
@@ -45,13 +45,17 @@ const navLinks = [
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement | null>(null);
   /* Which section the reader is currently in, or null while the hero fills the screen. */
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      // The link that had focus is gone now, so it goes back to the button that opened the menu.
+      menuButton.current?.focus();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -148,6 +152,7 @@ export function SiteHeader() {
             Sign in with GitHub
           </Link>
           <button
+            ref={menuButton}
             type="button"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
