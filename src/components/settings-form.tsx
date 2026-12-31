@@ -57,7 +57,8 @@ export function SettingsForm({ isPublic: savedPublic, weeklyGoal: savedGoal }: P
           Weekly goal
         </label>
         <p id="weeklyGoal-help" className="mt-1 max-w-md text-sm leading-6 text-brand-300">
-          How many events you want to hit each week. Leave it empty for no goal.
+          How many commits, pull requests, issues, and reviews you want to hit each week. Only
+          public repos count. Leave it empty for no goal.
         </p>
         <input
           id="weeklyGoal"
