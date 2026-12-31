@@ -12,7 +12,7 @@ import {
   FiZap,
 } from "react-icons/fi";
 
-import { ActivityFeed, timeAgo } from "@/components/activity-feed";
+import { ActivityFeed } from "@/components/activity-feed";
 import { ActivityHeatmap } from "@/components/activity-heatmap";
 import { BarList } from "@/components/bar-list";
 import { CardHeading } from "@/components/card-heading";
@@ -27,7 +27,7 @@ import { getActivityOverview } from "@/db/queries/activity";
 import { getProfile } from "@/db/queries/profile";
 import { getSession } from "@/lib/auth";
 import { summarizeContributions } from "@/lib/contribution-stats";
-import { plural } from "@/lib/format";
+import { plural, timeAgo } from "@/lib/format";
 import { parsePeriod, periods, summarizePeriod } from "@/lib/insights";
 
 export const metadata: Metadata = {

@@ -10,28 +10,7 @@ import {
 } from "react-icons/fi";
 
 import type { ActivityType } from "@/db/schema/app";
-
-const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-const units: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 31_536_000],
-  ["month", 2_592_000],
-  ["day", 86_400],
-  ["hour", 3_600],
-  ["minute", 60],
-];
-
-/** "3 hours ago". Server-rendered, so there is no client clock to disagree with. */
-export function timeAgo(date: Date) {
-  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
-
-  for (const [unit, size] of units) {
-    if (Math.abs(seconds) >= size) {
-      return relative.format(Math.round(seconds / size), unit);
-    }
-  }
-
-  return relative.format(Math.round(seconds), "second");
-}
+import { timeAgo } from "@/lib/format";
 
 /* One event, so singular. The plural labels for counts live in src/lib/insights.ts. */
 const typeMeta: Record<ActivityType, { label: string; icon: IconType }> = {
