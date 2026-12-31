@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FiCheck, FiCopy } from "react-icons/fi";
 
 type Props = { text: string; label?: string; disabled?: boolean };
@@ -9,11 +9,15 @@ type Props = { text: string; label?: string; disabled?: boolean };
 export function SettingsCopyButton({ text, label = "Copy", disabled = false }: Props) {
   const [result, setResult] = useState<"copied" | "failed" | null>(null);
 
+  const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   async function copy() {
+    // An earlier copy's timer would cut this one's message short.
+    clearTimeout(reset.current);
     try {
       await navigator.clipboard.writeText(text);
       setResult("copied");
-      setTimeout(() => setResult(null), 2000);
+      reset.current = setTimeout(() => setResult(null), 2000);
     } catch {
       // Clipboard can be blocked (insecure origin, permissions). The text is still selectable.
       setResult("failed");
