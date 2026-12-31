@@ -22,16 +22,22 @@ const offline = "Couldn't reach g-track. Check your connection and try again.";
 export function SyncButton({ label = "Sync now" }: Props) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [synced, setSynced] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   async function sync() {
     setPending(true);
+    setSynced(false);
     setMessage(null);
 
     try {
       const response = await fetch("/api/sync", { method: "POST" });
-      if (response.ok) router.refresh();
-      else setMessage(messages[response.status] ?? syncFailed);
+      if (response.ok) {
+        setSynced(true);
+        router.refresh();
+      } else {
+        setMessage(messages[response.status] ?? syncFailed);
+      }
     } catch {
       setMessage(offline);
     } finally {
@@ -54,6 +60,10 @@ export function SyncButton({ label = "Sync now" }: Props) {
         />
         {pending ? "Syncing" : label}
       </button>
+      {/* The spinner and the new numbers are only visible, so screen readers get told. */}
+      <p role="status" className="sr-only">
+        {pending ? "Syncing your GitHub activity" : synced && "Synced. The board is up to date."}
+      </p>
       {message && (
         <p role="alert" className="max-w-56 text-center text-sm text-state-error">
           {message}
