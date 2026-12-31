@@ -16,7 +16,7 @@ Sign-in is via GitHub OAuth. Each user's dashboard is private. Users can opt in 
 
 - GitHub stats: contributions, current and longest streak, busiest day, this week vs. last week
 - Contribution heatmap for the past year, private contributions included
-- GitHub Wrapped: your year so far, busiest month, biggest day, told as swipeable cards, saved as a picture or PDF without repo names
+- GitHub Wrapped: your year so far or a past year, busiest month, biggest day, told as swipeable cards, saved as a picture or PDF without repo names
 - Public profile at /u/<login> and a README badge at /badge/<login> (opt-in, counts only)
 - Weekly goal, recent activity feed, and per-repo pages
 - Syncs automatically every day
