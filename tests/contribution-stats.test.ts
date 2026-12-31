@@ -53,3 +53,14 @@ test("months run from a year back to the current one", () => {
   assert.deepEqual(months[0], { month: "Jan", count: 2 });
   assert.deepEqual(months[11], { month: "Dec", count: 3 });
 });
+
+test("a month level with the last one isn't called up 0%", () => {
+  const { monthTrend } = summarizeContributions(days({ "2026-11-10": 4, "2026-12-10": 4 }), at);
+  assert.deepEqual(monthTrend, { percent: null, up: false, note: "About the same as Nov by this day" });
+});
+
+test("a month with nothing to compare against says so instead of dividing by zero", () => {
+  const note = (counts: Record<string, number>) => summarizeContributions(days(counts), at).monthTrend.note;
+  assert.equal(note({ "2026-12-10": 6 }), "Up from 0 in Nov");
+  assert.equal(note({ "2026-11-28": 6 }), "Quiet since Nov");
+});

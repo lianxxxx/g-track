@@ -76,6 +76,7 @@ export function summarizeContributions(daily: Day[], at = new Date()) {
     }
   }
   const monthName = lastMonthEnd.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+  const percent = Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100);
   const monthTrend: MonthTrend =
     lastMonth === 0
       ? {
@@ -83,11 +84,9 @@ export function summarizeContributions(daily: Day[], at = new Date()) {
           up: thisMonth > 0,
           note: thisMonth > 0 ? `Up from 0 in ${monthName}` : `Quiet since ${monthName}`,
         }
-      : {
-          percent: Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100),
-          up: thisMonth >= lastMonth,
-          note: `vs ${monthName}, same days`,
-        };
+      : percent === 0
+        ? { percent: null, up: false, note: `About the same as ${monthName} by this day` }
+        : { percent, up: thisMonth > lastMonth, note: `vs ${monthName}, same days` };
 
   const weekdayTotals = [0, 0, 0, 0, 0, 0, 0];
   for (const entry of daily) {
