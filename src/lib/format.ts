@@ -3,7 +3,9 @@ export function plural(count: number, word: string) {
   return `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
 }
 
-const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+// "1 day ago", not "yesterday": 47 hours is one full day, but it can be two dates back.
+const relative = new Intl.RelativeTimeFormat("en");
+const justNow = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const units: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31_536_000],
   ["month", 2_592_000],
@@ -22,7 +24,7 @@ export function timeAgo(date: Date, now = Date.now()) {
     }
   }
 
-  return relative.format(seconds, "second");
+  return justNow.format(seconds, "second");
 }
 
 /** "67%", and "<1%" for something that would round to nothing. */

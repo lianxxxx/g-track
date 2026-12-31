@@ -17,7 +17,9 @@ test("time ago moves to the next unit instead of saying 60 minutes or 24 hours",
   assert.equal(ago(3_599), "59 minutes ago");
   assert.equal(ago(3_600), "1 hour ago");
   assert.equal(ago(86_399), "23 hours ago");
-  assert.equal(ago(86_400), "yesterday");
+  assert.equal(ago(86_400), "1 day ago");
+  assert.equal(ago(47 * 3_600), "1 day ago");
+  assert.equal(ago(59 * 86_400), "1 month ago");
   assert.equal(ago(3 * 86_400), "3 days ago");
 });
 
