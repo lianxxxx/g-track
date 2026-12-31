@@ -11,6 +11,9 @@ Live at [g-track.leyanne.com](https://g-track.leyanne.com). Sign in with GitHub,
 - a full-year contribution heatmap (from GitHub's contribution calendar, private contributions included when your profile allows it)
 - total contributions, current streak, and busiest day
 - your recent commits, pull requests, issues, and reviews from about the last 90 days (public repos)
+- an optional weekly goal
+
+There is also a yearly Wrapped, told as swipeable cards and saved as a picture or PDF, plus a public profile and a README badge that stay off until you turn them on. Everything syncs once a day on its own.
 
 ## Stack
 
@@ -34,25 +37,26 @@ Live at [g-track.leyanne.com](https://g-track.leyanne.com). Sign in with GitHub,
 
 ## Getting started
 
-Requires Node.js 24 (24.22.1 or later, see `.nvmrc`).
+Requires Node.js 24 (24.22.1 or later, see `.nvmrc`), a [Neon](https://neon.tech) Postgres database, and a GitHub OAuth app.
 
-```bash
-npm install
-npm run dev
-```
+1. Install the packages: `npm install`
+2. Copy `.env.example` to `.env` and fill it in. The comments in it say where each value comes from.
+3. Create the tables in your database: `npm run db:migrate`
+4. Start the app: `npm run dev`
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 Other useful commands:
 
 ```bash
-npm run lint     # run ESLint
-npm run typecheck # check types
-npm test         # unit tests
-npm run build    # production build
+npm run lint        # run ESLint
+npm run typecheck   # check types
+npm test            # unit tests
+npm run build       # production build
+npm run db:generate # write a migration after a schema change
 ```
 
-Environment variables go in `.env` (gitignored), template in `.env.example`. Production values are set in Vercel, see [docs/DEPLOY.md](docs/DEPLOY.md).
+`.env` is gitignored. Production values are set in Vercel, see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Documentation
 
